@@ -155,6 +155,49 @@ export const bagelFatOne = localFont({
   preload: false,
 });
 
+// As quatro letras a seguir são só da linha de frases (30/11/2026), todas de licença
+// aberta (OFL). Oleo Script Bold: o script gordo de camisa de beisebol (o estilo Retrô).
+export const oleoScript = localFont({
+  src: './oleo-script-700.woff2',
+  weight: '700',
+  style: 'normal',
+  variable: '--font-oleo-script',
+  display: 'swap',
+  preload: false,
+});
+
+// Knewave: a letra de pincel, de quem escreve rápido e firme (o estilo Manuscrito).
+export const knewave = localFont({
+  src: './knewave-400.woff2',
+  weight: '400',
+  style: 'normal',
+  variable: '--font-knewave',
+  display: 'swap',
+  preload: false,
+});
+
+// Press Start 2P: a letra de videogame antigo (o estilo Pixel). Entrou no lugar da
+// Pixelify Sans, em que o C se confundia com o O.
+export const pressStart = localFont({
+  src: './press-start-2p-400.woff2',
+  weight: '400',
+  style: 'normal',
+  variable: '--font-press-start',
+  display: 'swap',
+  preload: false,
+});
+
+// Courier Prime Bold: a letra de máquina de escrever (o estilo Mínimo). Em negrito,
+// porque traço fino falha na estampa.
+export const courierPrime = localFont({
+  src: './courier-prime-700.woff2',
+  weight: '700',
+  style: 'normal',
+  variable: '--font-courier-prime',
+  display: 'swap',
+  preload: false,
+});
+
 // Textos e botões.
 export const inter = localFont({
   src: './inter-variavel.woff2',
@@ -164,4 +207,4 @@ export const inter = localFont({
   display: 'swap',
 });
 
-export const variaveisDeFonte = `${anton.variable} ${instrumentSerif.variable} ${inter.variable} ${bodoniModa.variable} ${shrikhand.variable} ${passionOne.variable} ${alfaSlabOne.variable} ${graduate.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${grenzeGotisch.variable} ${poppins.variable} ${lilitaOne.variable} ${handjet.variable} ${bagelFatOne.variable}`;
+export const variaveisDeFonte = `${anton.variable} ${instrumentSerif.variable} ${inter.variable} ${bodoniModa.variable} ${shrikhand.variable} ${passionOne.variable} ${alfaSlabOne.variable} ${graduate.variable} ${cinzel.variable} ${cinzelDecorative.variable} ${grenzeGotisch.variable} ${poppins.variable} ${lilitaOne.variable} ${handjet.variable} ${bagelFatOne.variable} ${oleoScript.variable} ${knewave.variable} ${pressStart.variable} ${courierPrime.variable}`;

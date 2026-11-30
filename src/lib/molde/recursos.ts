@@ -69,6 +69,10 @@ export function fontesDaPagina(): Promise<Fontes> {
     const redonda = estilo.getPropertyValue('--font-lilita-one').trim() || 'Arial Black, sans-serif';
     const pixel = estilo.getPropertyValue('--font-handjet').trim() || 'monospace';
     const doce = estilo.getPropertyValue('--font-bagel-fat-one').trim() || 'Arial Black, sans-serif';
+    const script = estilo.getPropertyValue('--font-oleo-script').trim() || 'Georgia, serif';
+    const pincel = estilo.getPropertyValue('--font-knewave').trim() || 'Georgia, serif';
+    const bitmap = estilo.getPropertyValue('--font-press-start').trim() || 'monospace';
+    const maquina = estilo.getPropertyValue('--font-courier-prime').trim() || 'monospace';
     await Promise.all([
       document.fonts.load(`400 100px ${titulo}`),
       document.fonts.load(`700 100px ${texto}`),
@@ -88,6 +92,10 @@ export function fontesDaPagina(): Promise<Fontes> {
       document.fonts.load(`400 100px ${redonda}`),
       document.fonts.load(`900 100px ${pixel}`),
       document.fonts.load(`400 100px ${doce}`),
+      document.fonts.load(`700 100px ${script}`),
+      document.fonts.load(`400 100px ${pincel}`),
+      document.fonts.load(`400 100px ${bitmap}`),
+      document.fonts.load(`700 100px ${maquina}`),
     ]).catch(() => undefined);
     return {
       titulo: { familia: titulo, estilo: 'normal' },
@@ -108,6 +116,10 @@ export function fontesDaPagina(): Promise<Fontes> {
       redonda: { familia: redonda, estilo: 'normal' },
       pixel: { familia: pixel, estilo: 'normal', peso: 900 },
       doce: { familia: doce, estilo: 'normal' },
+      script: { familia: script, estilo: 'normal', peso: 700 },
+      pincel: { familia: pincel, estilo: 'normal' },
+      bitmap: { familia: bitmap, estilo: 'normal' },
+      maquina: { familia: maquina, estilo: 'normal', peso: 700 },
     } satisfies Fontes;
   })();
   return fontes;

@@ -8,6 +8,7 @@
 // de base e a sombra do tecido) é preparado uma vez; a cada movimento, só a foto
 // é redesenhada.
 import { posicaoNoQuadro, type Enquadramento, type Geometria } from '@/lib/foto/enquadramento';
+import { desenharFrase } from './frase';
 import {
   LARGURA_DA_ARTE,
   TINTAS,
@@ -100,7 +101,11 @@ export function textoDoCampo(config: ConfigDoMolde, chave: string, valores: Reco
         .slice(0, 40)
         .trim();
   const texto = valor || campo?.exemplo || campo?.rotulo || '';
-  return campo?.caixa === 'alta' ? texto.toLocaleUpperCase('pt-BR') : texto;
+  return campo?.caixa === 'alta'
+    ? texto.toLocaleUpperCase('pt-BR')
+    : campo?.caixa === 'baixa'
+      ? texto.toLocaleLowerCase('pt-BR')
+      : texto;
 }
 
 // Texto fixo com o que muda dentro dele: {ano} e o valor dos campos ({nome}, {desde}).
@@ -728,6 +733,10 @@ export async function prepararArte(pedido: Omit<Pedido, 'foto'>, escala: number)
         telaFixa().drawImage(tela, 0, 0);
         liberarTelas(tela);
       } else desenharNome(telaFixa(), camada, texto, tintaDoNome, escala, pedido.fontes, criarTela, rastro);
+    } else if (camada.tipo === 'frase') {
+      const texto = textoDoCampo(config, camada.campo, pedido.valores);
+      const traco = camada.traco && texto ? await pedido.carregarArte(camada.traco.arquivo, tinta) : null;
+      desenharFrase(telaFixa(), camada, texto, tinta, escala, pedido.fontes, criarTela, traco);
     } else if (camada.tipo === 'arte') {
       const { tela, x, y } = rasterizarArte(
         await pedido.carregarArte(camada.arquivo, tinta),

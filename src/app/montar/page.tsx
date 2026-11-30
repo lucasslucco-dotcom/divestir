@@ -21,7 +21,8 @@ export const viewport: Viewport = {
 async function MontadorComDados() {
   await connection();
   const [catalogo, designs] = await Promise.all([carregarCatalogo(), carregarDesigns()]);
-  return <Montador catalogo={catalogo} designs={designs} />;
+  // Este é o caminho da foto: os estilos da linha de frases ficam de fora.
+  return <Montador catalogo={catalogo} designs={designs.filter((d) => d.config.linha !== 'frase')} />;
 }
 
 // Enquanto os dados chegam: o título e o lugar da prévia, já no lugar.

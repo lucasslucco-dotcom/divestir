@@ -1161,6 +1161,131 @@ on conflict (slug) do update set
   ordem = excluded.ordem,
   config = excluded.config;
 
+-- =====================================================================
+-- Linha "Com a sua frase" (decisão do Lucas, 30/11/2026): cada design é um ESTILO.
+-- A pessoa escreve o que quiser num campo só (a chave "nome", com "frase": true), e
+-- a camada "frase" quebra em linhas e ajusta o tamanho sozinha. "linha": "frase" tira
+-- o design do caminho da foto. Os números saem de scripts/estilos-de-frase.py.
+-- Limite de letras: 60 nos estilos que empilham e 40 em College, Retrô e Pixel.
+-- =====================================================================
+insert into public.designs (slug, nome, status, ordem, drop_entrada, config) values
+  ('frase-impacto', 'Impacto', 'ativo', 101, '2026-11-30', '{
+    "versao": 1,
+    "linha": "frase",
+    "proporcao": 0.78,
+    "posicao": "costas",
+    "tamanho": "grande",
+    "camadas": [
+      {"tipo": "frase", "campo": "nome", "fonte": "titulo", "modo": "bloco", "x": 500, "topo": 0, "largura": 1000, "altura": 1282, "linhas_max": 6, "tamanho_maximo": 760, "entrelinha": 0.17}
+    ],
+    "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
+    "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
+    "pecas_permitidas": ["camiseta-regular", "camiseta-oversized", "camiseta-dry-fit", "camiseta-basica-feminina", "camiseta-baby-look", "moletom", "moletom-capuz", "jaqueta-bomber"],
+    "logo_peito": true
+  }'::jsonb),
+  ('frase-classico', 'Clássico', 'ativo', 102, '2026-11-30', '{
+    "versao": 1,
+    "linha": "frase",
+    "proporcao": 0.78,
+    "posicao": "costas",
+    "tamanho": "grande",
+    "camadas": [
+      {"tipo": "frase", "campo": "nome", "fonte": "destaque-italico", "modo": "linhas", "x": 500, "topo": 40, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 270, "entrelinha": 1.0}
+    ],
+    "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
+    "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
+    "pecas_permitidas": ["camiseta-regular", "camiseta-oversized", "camiseta-dry-fit", "camiseta-basica-feminina", "camiseta-baby-look", "moletom", "moletom-capuz", "jaqueta-bomber"],
+    "logo_peito": true
+  }'::jsonb),
+  ('frase-college', 'College', 'ativo', 103, '2026-11-30', '{
+    "versao": 1,
+    "linha": "frase",
+    "proporcao": 0.78,
+    "posicao": "costas",
+    "tamanho": "grande",
+    "camadas": [
+      {"tipo": "frase", "campo": "nome", "fonte": "colegial", "modo": "arco", "x": 500, "topo": 30, "largura": 1000, "altura": 760, "linhas_max": 2, "tamanho_maximo": 330, "curva": 95, "segunda": 0.62, "contorno": {"folga": 0.075, "linha": 0.055}}
+    ],
+    "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
+    "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
+    "pecas_permitidas": ["camiseta-regular", "camiseta-oversized", "camiseta-dry-fit", "camiseta-basica-feminina", "camiseta-baby-look", "moletom", "moletom-capuz", "jaqueta-bomber"],
+    "logo_peito": true
+  }'::jsonb),
+  ('frase-gotico', 'Gótico', 'ativo', 104, '2026-11-30', '{
+    "versao": 1,
+    "linha": "frase",
+    "proporcao": 0.78,
+    "posicao": "costas",
+    "tamanho": "grande",
+    "camadas": [
+      {"tipo": "frase", "campo": "nome", "fonte": "gotica", "modo": "linhas", "x": 500, "topo": 20, "largura": 1000, "altura": 820, "linhas_max": 4, "tamanho_maximo": 330, "entrelinha": 0.98}
+    ],
+    "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
+    "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
+    "pecas_permitidas": ["camiseta-regular", "camiseta-oversized", "camiseta-dry-fit", "camiseta-basica-feminina", "camiseta-baby-look", "moletom", "moletom-capuz", "jaqueta-bomber"],
+    "logo_peito": true
+  }'::jsonb),
+  ('frase-retro', 'Retrô', 'ativo', 105, '2026-11-30', '{
+    "versao": 1,
+    "linha": "frase",
+    "proporcao": 0.78,
+    "posicao": "costas",
+    "tamanho": "grande",
+    "camadas": [
+      {"tipo": "frase", "campo": "nome", "fonte": "script", "modo": "linhas", "x": 500, "topo": 90, "largura": 900, "altura": 620, "linhas_max": 3, "tamanho_maximo": 330, "entrelinha": 0.92, "giro": -6, "traco": {"arquivo": "/designs/frases/traco-retro.svg", "proporcao": 10.117, "sobra": 0.02, "desce": 0.1}}
+    ],
+    "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
+    "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
+    "pecas_permitidas": ["camiseta-regular", "camiseta-oversized", "camiseta-dry-fit", "camiseta-basica-feminina", "camiseta-baby-look", "moletom", "moletom-capuz", "jaqueta-bomber"],
+    "logo_peito": true
+  }'::jsonb),
+  ('frase-pixel', 'Pixel', 'ativo', 106, '2026-11-30', '{
+    "versao": 1,
+    "linha": "frase",
+    "proporcao": 0.78,
+    "posicao": "costas",
+    "tamanho": "grande",
+    "camadas": [
+      {"tipo": "frase", "campo": "nome", "fonte": "bitmap", "modo": "linhas", "x": 500, "topo": 30, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 150, "entrelinha": 1.3}
+    ],
+    "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
+    "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
+    "pecas_permitidas": ["camiseta-regular", "camiseta-oversized", "camiseta-dry-fit", "camiseta-basica-feminina", "camiseta-baby-look", "moletom", "moletom-capuz", "jaqueta-bomber"],
+    "logo_peito": true
+  }'::jsonb),
+  ('frase-manuscrito', 'Manuscrito', 'ativo', 107, '2026-11-30', '{
+    "versao": 1,
+    "linha": "frase",
+    "proporcao": 0.78,
+    "posicao": "costas",
+    "tamanho": "grande",
+    "camadas": [
+      {"tipo": "frase", "campo": "nome", "fonte": "pincel", "modo": "linhas", "x": 500, "topo": 80, "largura": 940, "altura": 800, "linhas_max": 4, "tamanho_maximo": 300, "entrelinha": 1.05, "giro": -4}
+    ],
+    "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
+    "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
+    "pecas_permitidas": ["camiseta-regular", "camiseta-oversized", "camiseta-dry-fit", "camiseta-basica-feminina", "camiseta-baby-look", "moletom", "moletom-capuz", "jaqueta-bomber"],
+    "logo_peito": true
+  }'::jsonb),
+  ('frase-minimo', 'Mínimo', 'ativo', 108, '2026-11-30', '{
+    "versao": 1,
+    "linha": "frase",
+    "proporcao": 2.5,
+    "posicao": "frente",
+    "camadas": [
+      {"tipo": "frase", "campo": "nome", "fonte": "maquina", "modo": "linhas", "x": 500, "topo": 150, "largura": 1000, "altura": 240, "linhas_max": 3, "tamanho_maximo": 64, "entrelinha": 1.5, "traco_fica": true}
+    ],
+    "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "baixa", "frase": true, "exemplo": "Sua frase aqui"}],
+    "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
+    "pecas_permitidas": ["camiseta-regular", "camiseta-oversized", "camiseta-dry-fit", "camiseta-basica-feminina", "camiseta-baby-look", "moletom", "moletom-capuz", "jaqueta-bomber"],
+    "logo_peito": false
+  }'::jsonb)
+on conflict (slug) do update set
+  nome = excluded.nome,
+  status = excluded.status,
+  ordem = excluded.ordem,
+  config = excluded.config;
+
 -- O Letreiro (letreiro de cinema, conceito Bia & Caio) saiu da linha por decisão do Lucas
 -- (10/11/2026). Onde ele já existir no banco, fica encerrado.
 update public.designs set status = 'encerrado' where slug = 'letreiro';

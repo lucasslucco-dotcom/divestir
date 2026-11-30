@@ -41,7 +41,14 @@ export type FonteDoMolde =
   | 'geometrica'
   | 'redonda'
   | 'pixel'
-  | 'doce';
+  | 'doce'
+  // Só da linha de frases: script (Oleo Script Bold, o estilo Retrô), pincel (Knewave,
+  // o Manuscrito), bitmap (Press Start 2P, o Pixel) e maquina (Courier Prime Bold,
+  // o Mínimo).
+  | 'script'
+  | 'pincel'
+  | 'bitmap'
+  | 'maquina';
 
 // Giro de uma camada, em graus (positivo: sentido horário), em volta de um ponto.
 export type Giro = { graus: number; x: number; y: number };
@@ -208,7 +215,58 @@ export type CamadaArte = {
   desgaste?: boolean;
 };
 
-export type Camada = CamadaTexto | CamadaAnel | CamadaNome | CamadaFoto | CamadaArte | CamadaForma;
+// A frase livre da linha "Com a sua frase" (decisão do Lucas, 30/11/2026): a pessoa
+// escreve o que quiser num campo só, e o estilo (a letra e o jeito de montar) é o
+// design. A frase se ajusta sozinha à caixa ("x" é o meio; "topo", "largura" e
+// "altura" dizem onde ela cabe): quebra em até "linhas_max" linhas e ganha o maior
+// tamanho que couber. O " - " e a quebra de linha que a pessoa digita mandam na quebra.
+//
+// "modo" é o jeito de montar:
+// - "bloco": linhas empilhadas, cada uma esticada até a mesma largura (o Impacto);
+// - "linhas": linhas centralizadas, todas do mesmo tamanho (Clássico, Gótico, Retrô,
+//   Pixel, Manuscrito e Mínimo);
+// - "arco": a primeira linha grande e em arco, as outras retas e menores (o College).
+//
+// "tamanho_maximo" é o teto do tamanho da letra (frase curta não fica gigante);
+// "entrelinha", a distância entre as linhas (em frações do tamanho da letra, no modo
+// "linhas"; da altura da maiúscula, nos outros). "contorno" põe uma linha em volta de
+// cada letra da primeira linha, com um respiro (em frações da altura da maiúscula).
+// "giro" deita a frase inteira (graus; negativo sobe para a direita). "traco" é uma
+// arte que sublinha a última linha, esticada na largura dela ("proporcao" é a largura
+// da arte dividida pela altura; "sobra", quanto ela passa da linha de cada lado, em
+// frações da largura da linha; "desce", a distância da base da letra até o topo da
+// arte, em frações do tamanho da letra). No modo "arco", "curva" é quanto as pontas
+// da caixa ficam abaixo do meio e "segunda", o tamanho das linhas de baixo em relação
+// à primeira.
+export type CamadaFrase = {
+  tipo: 'frase';
+  campo: string;
+  fonte: FonteDoMolde;
+  modo: 'bloco' | 'linhas' | 'arco';
+  x: number;
+  topo: number;
+  largura: number;
+  altura: number;
+  linhas_max: number;
+  tamanho_maximo?: number;
+  entrelinha?: number;
+  contorno?: { folga: number; linha: number };
+  giro?: number;
+  traco?: { arquivo: string; proporcao: number; sobra?: number; desce?: number };
+  curva?: number;
+  segunda?: number;
+  // Uma linha só: o " - " fica na frase, em vez de virar quebra (o Mínimo).
+  traco_fica?: boolean;
+};
+
+export type Camada =
+  | CamadaTexto
+  | CamadaAnel
+  | CamadaNome
+  | CamadaFoto
+  | CamadaArte
+  | CamadaForma
+  | CamadaFrase;
 
 // "exemplo" é o que aparece na arte enquanto o campo está vazio (sem ele, o rótulo).
 // Com "opcoes", o cliente escolhe uma das opções em vez de digitar (PAI, AVÔ, TIO...);
@@ -219,9 +277,12 @@ export type Campo = {
   rotulo: string;
   resumo?: string;
   max: number;
-  caixa: 'alta' | 'livre';
+  caixa: 'alta' | 'livre' | 'baixa';
   exemplo?: string;
   opcoes?: string[];
+  // O campo é a frase livre da linha de frases: aceita mais sinais (vírgula, %, ?...)
+  // e a quebra de linha que a pessoa digita.
+  frase?: boolean;
 };
 
 export type ConfigDoMolde = {
@@ -241,6 +302,9 @@ export type ConfigDoMolde = {
   // Para quem o design foi feito (os temas de TEMAS). Sem temas, serve para todo mundo
   // e aparece em qualquer tema.
   temas?: string[];
+  // De que linha de produto o design é. Sem isso, é da linha de foto; "frase" é um
+  // estilo da linha "Com a sua frase" (não tem foto e só aparece no caminho da frase).
+  linha?: 'frase';
   pecas_permitidas?: string[];
   // Com a estampa nas costas, a frente leva a marca pequena no peito, na mesma
   // tinta (briefing: "logo_peito"). Até o logo ficar pronto, a marca é o nome
@@ -307,10 +371,38 @@ export function limparTextoDaEstampa(valor: string) {
   return tirarSimbolosDaEstampa(valor).replace(/ {2,}/g, ' ').trim();
 }
 
+// A frase livre aceita mais sinais que o nome (todos existem nas letras dos estilos):
+// letras, números, espaço, quebra de linha e . , ! ? - ' & % : + # @ / ( ) ".
+const FORA_DA_FRASE = /[^\p{Script=Latin}\p{Nd} \n.,!?\-'&%:+#@/()"]/gu;
+
+export const temSimboloForaDaFrase = (valor: string) =>
+  valor.normalize('NFC').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\r/g, '').search(FORA_DA_FRASE) >= 0;
+
+// Tira só o que não sai na estampa, sem mexer nos espaços (enquanto a pessoa digita).
+export function tirarSimbolosDaFrase(valor: string) {
+  return valor
+    .normalize('NFC')
+    .replace(/\r/g, '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201c\u201d]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .replace(FORA_DA_FRASE, '');
+}
+
+export function limparFrase(valor: string) {
+  return tirarSimbolosDaFrase(valor)
+    .replace(/ *\n+ */g, '\n')
+    .replace(/ {2,}/g, ' ')
+    .trim();
+}
+
+// O design é um estilo da linha de frases?
+export const ehDeFrase = (config: ConfigDoMolde) => config.linha === 'frase';
+
 // O valor de um campo como vai para a estampa: limpo e no tamanho do campo; no campo
 // de opções, a opção escolhida ou, sem escolha, a primeira.
 export function valorDoCampo(campo: Campo, valores: Record<string, string>) {
-  const valor = limparTextoDaEstampa(valores[campo.chave] ?? '')
+  const valor = (campo.frase ? limparFrase : limparTextoDaEstampa)(valores[campo.chave] ?? '')
     .slice(0, campo.max)
     .trim();
   if (campo.opcoes?.length) return campo.opcoes.includes(valor) ? valor : campo.opcoes[0];
