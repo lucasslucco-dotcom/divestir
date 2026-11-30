@@ -295,3 +295,5 @@ Dois riscos precisam estar resolvidos antes do lançamento: imagem de terceiros 
 - Registrar a marca Divestir no INPI antes do lançamento público
 
 **Política de troca:** peça personalizada não entra no direito de arrependimento da mesma forma que uma peça comum; definir com o advogado o que vale para defeito de produção, tamanho errado e foto aprovada pelo cliente.
+
+**Situação (30/11/2026):** os três textos estão no site, em `/termos`, `/privacidade` e `/trocas`, como rascunho para o advogado conferir, com os links no rodapé e no checkout. As trocas foram escritas pelo que o Código de Defesa do Consumidor já garante hoje (desistência em 7 dias, 90 dias para reclamar de defeito, 30 dias para resolver), porque a lei não traz exceção escrita para peça personalizada; se o advogado disser que dá para tratar a peça personalizada de outro jeito, o texto muda.

@@ -159,6 +159,9 @@ const ORDEM: Campo[] = [
   'termos',
 ];
 
+// Link no meio de uma frase (os documentos da loja, na confirmação).
+const linkNoTexto = 'underline decoration-1 underline-offset-[0.25em] hover:decoration-2';
+
 function conferir(
   f: Formulario,
   temPresente: boolean,
@@ -915,11 +918,22 @@ export function Checkout({
                   <span className="whitespace-nowrap">(Opcional.)</span>
                 </span>
               </label>
-              {modoDeTeste ? (
-                <p className="text-sm leading-5">
-                  Os termos de uso e a política de privacidade completos entram antes do lançamento.
-                </p>
-              ) : null}
+              {/* Os documentos abrem em outra aba, para a pessoa não sair do pedido. */}
+              <p className="text-[0.9375rem] leading-snug">
+                Ao fechar o pedido, você concorda com os{' '}
+                <Link href="/termos" target="_blank" className={linkNoTexto}>
+                  termos de uso e de compra
+                </Link>
+                , a{' '}
+                <Link href="/privacidade" target="_blank" className={linkNoTexto}>
+                  política de privacidade
+                </Link>{' '}
+                e as regras de{' '}
+                <Link href="/trocas" target="_blank" className={linkNoTexto}>
+                  trocas e devoluções
+                </Link>
+                .
+              </p>
             </div>
 
             <div className="mt-8 border-t border-verde pt-6 lg:hidden">

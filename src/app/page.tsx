@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Cabecalho } from './cabecalho';
+import { Rodape } from './rodape';
 import { Vitrine } from './vitrine';
 
 // As três linhas da Divestir (ideia do Lucas, 25/11/2026): a foto, a frase (o montador
@@ -120,7 +121,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="bg-verde px-4 py-8 text-center text-sm text-creme">© 2026 Divestir</footer>
+      <Rodape />
     </>
   );
 }

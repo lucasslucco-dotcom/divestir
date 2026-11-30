@@ -392,6 +392,11 @@ O e-mail de cada etapa do pedido é a página do pedido dentro da caixa de entra
 - Sem imagem, sem logo em arquivo e sem foto do cliente: o e-mail abre inteiro mesmo com as imagens bloqueadas, e a foto de ninguém sai do espaço privado. Todo e-mail tem a versão só de texto.
 - A página do pedido acompanha o e-mail: a saudação, a manchete e a frase de cima mudam com a etapa (as mesmas palavras do e-mail), "E agora?" diz o próximo passo, e o código de rastreio aparece com "Copiar".
 
+### Documentos da loja e rodapé
+Os termos (`/termos`), a privacidade (`/privacidade`) e as trocas (`/trocas`) são páginas de ler, no papel creme, numa coluna só de até 42rem (`src/app/documento.tsx`): a marca no topo, o título em Anton (Headline), uma frase em Instrument Serif itálica ("As regras do jogo, sem letra miúda."), a linha "Versão de 30 de novembro de 2026." em Caption e o bloco "Em resumo", entre dois fios verdes: de quatro a cinco linhas, com o começo em Inter 600 e um fio entre elas. Cada seção tem o título em Anton caixa-alta (1.75rem; 2rem a partir de 640px), sem número, e o texto em Body, com 56px entre as seções; subtítulo em Inter 600 de 1.125rem, lista com marcador verde, link sublinhado no meio do texto. No fim, um fio e "Vale ler também", com os outros dois documentos. Nada de caixa, cartão ou cor de aviso: é papel e tinta.
+- **Rodapé** (`src/app/rodape.tsx`): fecha a home e os documentos em Verde Garrafa, com texto creme de 0.875rem, centralizado: os três documentos, o Instagram e, quando cadastrado, o e-mail de atendimento, como links sublinhados com 44px de toque (um embaixo do outro no celular, em linha a partir de 640px); embaixo, "© 2026 Divestir" e, quando cadastrados, a razão social, o CNPJ e o endereço. As telas de trabalho (montador, carrinho, checkout, pedido) continuam sem rodapé.
+- **No checkout:** embaixo das duas caixas de marcar da confirmação, uma frase em Inter 15px com os três documentos como links no meio do texto, que abrem em outra aba. Na página do pedido, "Trocas e devoluções" entra como link de texto ao lado de "Criar outra Divestir".
+
 ### Páginas de erro
 No papel creme, com a marca no topo: título em Anton ("Essa página saiu de cena", "Ops, travou aqui"), uma frase em Instrument Serif itálica, um ingresso (voltar a montar ou tentar de novo) e um link de texto. Nenhuma tela padrão do navegador ou em inglês.
 

@@ -435,6 +435,9 @@ export function Pedido({
               <Link href="/montar" onClick={() => prepararNovaMontagem()} className={linkDeTexto}>
                 Criar outra Divestir
               </Link>
+              <Link href="/trocas" className={linkDeTexto}>
+                Trocas e devoluções
+              </Link>
             </div>
           </div>
         </div>
