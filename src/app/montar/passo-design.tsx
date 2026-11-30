@@ -84,8 +84,6 @@ export function PassoDesign({
 
   const base = peca.fotos[cor.slug]?.[lado];
   const area = peca.areas[lado]?.previa ?? null;
-  // Costas primeiro: é o lado padrão dos designs.
-  const ordem = (['costas', 'frente'] as const).filter((l) => lados.includes(l));
   // Todo tema tem pelo menos os designs que servem para todo mundo; os feitos para
   // ele vêm na frente.
   const temas = TEMAS.filter((t) => designsDoTema(designs, t.slug).length > 0);
@@ -188,35 +186,56 @@ export function PassoDesign({
           : 'Prévias ilustrativas, com a sua foto e o nome.'}
       </p>
 
-      <fieldset className="mt-7">
-        <legend className="text-base leading-snug font-semibold">Onde vai a estampa?</legend>
-        {ordem.length > 1 ? (
-          <div className="mt-2 inline-flex rounded-full border border-verde p-1">
-            {ordem.map((l) => (
-              <label key={l} className="relative">
-                <input
-                  type="radio"
-                  name={`${id}-lado`}
-                  value={l}
-                  checked={l === lado}
-                  onChange={() => aoEscolherLado(l)}
-                  className="peer sr-only"
-                />
-                <span className={opcaoDaPilula}>{l === 'frente' ? 'Na frente' : 'Nas costas'}</span>
-              </label>
-            ))}
-          </div>
-        ) : (
-          <p className="mt-2 text-[0.9375rem] leading-snug">
-            Nessa peça, a estampa vai {lado === 'costas' ? 'nas costas' : 'na frente'}.
-          </p>
-        )}
-        {marcaNoPeito ? (
-          <p className="mt-3 max-w-[38ch] text-[0.9375rem] leading-snug">
-            Com a estampa nas costas, a frente leva DIVESTIR pequenininho no peito.
-          </p>
-        ) : null}
-      </fieldset>
+      <OndeVaiAEstampa lado={lado} lados={lados} marcaNoPeito={marcaNoPeito} aoEscolher={aoEscolherLado} />
     </>
+  );
+}
+
+// "Onde vai a estampa?": nas costas ou na frente (decisão do Lucas, 08/11/2026). Peça que
+// só tem um lado (a jaqueta bomber) mostra só a frase. Vale para os dois montadores.
+export function OndeVaiAEstampa({
+  lado,
+  lados,
+  marcaNoPeito,
+  aoEscolher,
+}: {
+  lado: Lado;
+  lados: Lado[];
+  marcaNoPeito: boolean;
+  aoEscolher: (lado: Lado) => void;
+}) {
+  const id = useId();
+  // Costas primeiro: é o lado padrão dos designs.
+  const ordem = (['costas', 'frente'] as const).filter((l) => lados.includes(l));
+  return (
+    <fieldset className="mt-7">
+      <legend className="text-base leading-snug font-semibold">Onde vai a estampa?</legend>
+      {ordem.length > 1 ? (
+        <div className="mt-2 inline-flex rounded-full border border-verde p-1">
+          {ordem.map((l) => (
+            <label key={l} className="relative">
+              <input
+                type="radio"
+                name={`${id}-lado`}
+                value={l}
+                checked={l === lado}
+                onChange={() => aoEscolher(l)}
+                className="peer sr-only"
+              />
+              <span className={opcaoDaPilula}>{l === 'frente' ? 'Na frente' : 'Nas costas'}</span>
+            </label>
+          ))}
+        </div>
+      ) : (
+        <p className="mt-2 text-[0.9375rem] leading-snug">
+          Nessa peça, a estampa vai {lado === 'costas' ? 'nas costas' : 'na frente'}.
+        </p>
+      )}
+      {marcaNoPeito ? (
+        <p className="mt-3 max-w-[38ch] text-[0.9375rem] leading-snug">
+          Com a estampa nas costas, a frente leva DIVESTIR pequenininho no peito.
+        </p>
+      ) : null}
+    </fieldset>
   );
 }

@@ -84,15 +84,18 @@ export type EstampaParaImprimir = {
   corDaPeca: string;
   valores: Record<string, string>;
   // O recorte da foto (endereço que o navegador consegue abrir) e onde está quem aparece.
-  recorte: { url: string; geometria: Geometria; enquadramento: Enquadramento };
+  // Vazio na linha de frases, em que a estampa é só a frase.
+  recorte: { url: string; geometria: Geometria; enquadramento: Enquadramento } | null;
   larguraCm: number;
   // O ano em que o pedido foi feito, para os textos com {ano}.
   ano?: number;
 };
 
-// A estampa pronta para imprimir: a arte com a foto e o nome, sem a peça por baixo.
+// A estampa pronta para imprimir: a arte com a foto e o nome (ou só a frase, na linha
+// de frases), sem a peça por baixo.
 export async function gerarEstampa(estampa: EstampaParaImprimir) {
-  const [fontes, imagem] = await Promise.all([fontesDaPagina(), carregarImagem(estampa.recorte.url)]);
+  const { recorte } = estampa;
+  const [fontes, imagem] = await Promise.all([fontesDaPagina(), recorte ? carregarImagem(recorte.url) : null]);
   const arte = await prepararArte(
     {
       config: estampa.config,
@@ -106,12 +109,11 @@ export async function gerarEstampa(estampa: EstampaParaImprimir) {
   );
   let tela: Tela | null = null;
   try {
-    tela = arte.desenhar({
-      imagem,
-      geometria: estampa.recorte.geometria,
-      enquadramento: estampa.recorte.enquadramento,
-      inteira: null,
-    });
+    tela = arte.desenhar(
+      recorte && imagem
+        ? { imagem, geometria: recorte.geometria, enquadramento: recorte.enquadramento, inteira: null }
+        : null,
+    );
     return await emPng(tela);
   } finally {
     arte.liberar();

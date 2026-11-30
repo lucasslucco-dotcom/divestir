@@ -1,6 +1,6 @@
 // O que o navegador manda para criar o pedido e o que a página do pedido recebe de
 // volta. Vale para o navegador e para o servidor: aqui não tem segredo nenhum.
-import type { Enquadramento } from './foto/enquadramento';
+import { ENQUADRAMENTO_INICIAL, type Enquadramento } from './foto/enquadramento';
 import type { ItemDoCarrinho } from './montagem/tipos';
 import type { Lado } from './molde/tipos';
 
@@ -63,7 +63,10 @@ export function pecaDoCheckout(item: ItemDoCarrinho): PecaDoCheckout {
     lado: item.lado,
     tamanho: item.tamanho,
     campos: item.campos,
-    foto: { id: item.foto.id, sessao: item.foto.sessao, enquadramento: item.foto.enquadramento },
+    // Peça da linha de frases não tem foto: o servidor confere isso pelo design.
+    foto: item.foto
+      ? { id: item.foto.id, sessao: item.foto.sessao, enquadramento: item.foto.enquadramento }
+      : { id: null, sessao: null, enquadramento: ENQUADRAMENTO_INICIAL },
     presente: item.presente,
   };
 }
@@ -98,5 +101,6 @@ export type SituacaoDoPedido = {
 // Peças com foto que não chegou ao espaço privado: o carrinho pede a foto de novo.
 // Foto que ainda está sendo enviada não conta: o checkout espera por ela.
 export function fotoPendente(item: ItemDoCarrinho) {
+  if (!item.foto) return false;
   return !item.foto.id || !item.foto.sessao || (item.foto.original !== 'enviada' && item.foto.original !== 'enviando');
 }

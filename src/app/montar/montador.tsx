@@ -1,17 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useReducer,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type FocusEvent,
-} from 'react';
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState, type ChangeEvent } from 'react';
 import type { Catalogo, Cor } from '@/lib/catalogo';
 import { checarFoto } from '@/lib/foto/checar';
 import { escalaDaOriginal } from '@/lib/foto/definicao';
@@ -52,6 +42,7 @@ import { PassoDesign, TODOS } from './passo-design';
 import { PassoFoto, type EnvioDaFoto, type FotoReaproveitavel } from './passo-foto';
 import { PassoResumo } from './passo-resumo';
 import { Passo, PassoCor, PassoNome, PassoPeca, PassoTamanho } from './passos';
+import { suave, usePreviaCompacta } from './previa-compacta';
 import type { ArteDaPrevia, FotoDaPrevia, MudarEnquadramento } from './tela-da-previa';
 
 // O montador completo (briefing, "Jornada do cliente e o montador"): uma página só,
@@ -66,8 +57,6 @@ type VagaEmAndamento = Promise<{ vaga: Vaga; envio: Promise<boolean> } | null>;
 type RecorteEmUso = { chave: string; url: string; inteira: string | null };
 type Processo = { id: number; arquivo: File; url: string; vaga: VagaEmAndamento; largura?: number; altura?: number };
 
-const suave = (): ScrollBehavior => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-
 const minusculo = (texto: string) => texto.toLocaleLowerCase('pt-BR');
 const noLado = (lado: Lado) => (lado === 'costas' ? 'nas costas' : 'na frente');
 
@@ -81,7 +70,6 @@ export function Montador({ catalogo, designs }: { catalogo: Catalogo; designs: D
   const [envio, setEnvio] = useState<EnvioDaFoto | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [vista, setVista] = useState<Vista | null>(null);
-  const [compacta, setCompacta] = useState(false);
   // A dica do ajuste, em cima da prévia ("Arraste para ajustar"), para a foto desta
   // chave. Com "movimento", a foto ainda se mexe sozinha um instante, mostrando que dá
   // para arrastar e aproximar (pedido do Lucas, 16/11/2026): é o que acontece com cada
@@ -91,10 +79,8 @@ export function Montador({ catalogo, designs }: { catalogo: Catalogo; designs: D
   const recorteAtual = useRef<RecorteEmUso | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
   const doca = useRef<HTMLDivElement>(null);
-  // O que a pessoa tocou por último nos passos e a espera para a prévia voltar ao tamanho
-  // cheio depois de um campo de texto perder o foco (aoDesfocar).
-  const ultimoToque = useRef<Element | null>(null);
-  const voltaDaPrevia = useRef<number | undefined>(undefined);
+  // Enquanto a pessoa digita no celular, a prévia fixa encolhe.
+  const { compacta, aoFocar, aoDesfocar, aoTocar } = usePreviaCompacta(doca);
   // O seletor de fotos do aparelho (álbum ou câmera): um só, aberto pelo passo da foto
   // e pelo "Trocar a foto" da prévia.
   const campoDaFoto = useRef<HTMLInputElement>(null);
@@ -167,7 +153,7 @@ export function Montador({ catalogo, designs }: { catalogo: Catalogo; designs: D
   }, [chaveDaFoto, temInteira, trocarRecorte]);
 
   // Recortes que nenhuma montagem, peça do carrinho ou pedido usa mais saem do navegador.
-  const chavesEmUso = [montagem.foto?.chave, ...carrinho.itens.map((item) => item.foto.chave)]
+  const chavesEmUso = [montagem.foto?.chave, ...carrinho.itens.map((item) => item.foto?.chave)]
     .filter(Boolean)
     .sort()
     .join('|');
@@ -433,7 +419,7 @@ export function Montador({ catalogo, designs }: { catalogo: Catalogo; designs: D
   }
 
   const assinar = (p: Omit<ItemDoCarrinho, 'id' | 'criadoEm' | 'presente'>) =>
-    JSON.stringify([p.peca, p.cor, p.design, p.lado, p.campos, p.tamanho, p.foto.chave, p.foto.enquadramento]);
+    JSON.stringify([p.peca, p.cor, p.design, p.lado, p.campos, p.tamanho, p.foto?.chave, p.foto?.enquadramento]);
   const pronta = pecaPronta();
   const igualAoCarrinho = !!pronta && !!jaNoCarrinho && assinar(pronta) === assinar(jaNoCarrinho);
 
@@ -476,44 +462,6 @@ export function Montador({ catalogo, designs }: { catalogo: Catalogo; designs: D
     setVista(null);
     setAviso(null);
     window.scrollTo({ top: 0, behavior: suave() });
-  }
-
-  // No celular, enquanto a pessoa digita, a prévia encolhe e o campo para logo abaixo dela.
-  function aoFocar(evento: FocusEvent<HTMLOListElement>) {
-    const campo = evento.target;
-    if (!(campo instanceof HTMLInputElement) || campo.type !== 'text') return;
-    if (!window.matchMedia('(max-width: 1023px) and (pointer: coarse)').matches) return;
-    window.clearTimeout(voltaDaPrevia.current);
-    setCompacta(true);
-    setTimeout(() => {
-      const livre = (doca.current?.getBoundingClientRect().bottom ?? 0) + 16;
-      const caixa = campo.labels?.[0] ?? campo;
-      window.scrollBy({ top: caixa.getBoundingClientRect().top - livre, behavior: suave() });
-    }, 320);
-  }
-
-  // A prévia só volta ao tamanho cheio um instante depois de o campo perder o foco. Se
-  // voltasse na hora, ela cresceria no meio do toque que tirou o foco (num tamanho, numa
-  // opção logo abaixo do campo), o que a pessoa tocou sairia de baixo do dedo e o toque
-  // se perderia. Depois de crescer, o que foi tocado sai de trás dela.
-  function aoDesfocar(evento: FocusEvent<HTMLOListElement>) {
-    if (!(evento.target instanceof HTMLInputElement) || evento.target.type !== 'text') return;
-    window.clearTimeout(voltaDaPrevia.current);
-    voltaDaPrevia.current = window.setTimeout(() => {
-      const ativo = document.activeElement;
-      // Foi de um campo de texto para outro: a prévia continua pequena.
-      if (ativo instanceof HTMLInputElement && ativo.type === 'text') return;
-      setCompacta(false);
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          const tocado = ultimoToque.current;
-          if (!tocado?.isConnected) return;
-          const livre = (doca.current?.getBoundingClientRect().bottom ?? 0) + 12;
-          const topo = tocado.getBoundingClientRect().top;
-          if (topo < livre) window.scrollBy({ top: topo - livre, behavior: suave() });
-        }),
-      );
-    }, 250);
   }
 
   if (!r) {
@@ -641,8 +589,11 @@ export function Montador({ catalogo, designs }: { catalogo: Catalogo; designs: D
   const camposExtras = r.design?.config.campos.filter((campo) => campo.chave !== 'nome') ?? [];
   const reaproveitaveis: FotoReaproveitavel[] = [];
   for (const item of [...carrinho.itens].reverse().concat(jaPedidas)) {
+    // Peça da linha de frases não tem foto para reaproveitar.
+    if (!item.foto) continue;
     if (item.foto.chave === montagem.foto?.chave) continue;
-    if (reaproveitaveis.some((outra) => outra.foto.chave === item.foto.chave)) continue;
+    const { chave } = item.foto;
+    if (reaproveitaveis.some((outra) => outra.foto.chave === chave)) continue;
     reaproveitaveis.push({ foto: item.foto, campos: item.campos, design: item.design });
   }
 
@@ -721,9 +672,7 @@ export function Montador({ catalogo, designs }: { catalogo: Catalogo; designs: D
       <ol
         onFocus={aoFocar}
         onBlur={aoDesfocar}
-        onPointerDownCapture={(evento) => {
-          ultimoToque.current = evento.target instanceof Element ? evento.target : null;
-        }}
+        onPointerDownCapture={aoTocar}
         className="mt-1 lg:col-start-2 lg:row-start-2 lg:mt-8"
       >
         <Passo

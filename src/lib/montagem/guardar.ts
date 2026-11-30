@@ -17,6 +17,12 @@ import {
 } from './tipos';
 
 const CHAVE_DA_MONTAGEM = 'divestir:montagem';
+// A linha de frases tem o montador dela (/frase), com a montagem guardada à parte: quem
+// está no meio de uma peça com foto não perde nada ao escrever uma frase, e o contrário.
+const CHAVE_DA_FRASE = 'divestir:montagem-frase';
+export type LinhaDaMontagem = 'foto' | 'frase';
+const chaveDaMontagem = (linha: LinhaDaMontagem) => (linha === 'frase' ? CHAVE_DA_FRASE : CHAVE_DA_MONTAGEM);
+export const ENDERECO_DO_MONTADOR: Record<LinhaDaMontagem, string> = { foto: '/montar', frase: '/frase' };
 const CHAVE_DO_CARRINHO = 'divestir:carrinho';
 const CHAVE_DOS_PEDIDOS = 'divestir:pedidos';
 // Avisa a própria aba que o carrinho mudou (outras abas recebem o evento "storage").
@@ -84,34 +90,40 @@ function conferirEnvio<T extends { foto: FotoDaMontagem | null }>(dono: T): T {
   return { ...dono, foto: { ...foto, original: 'falhou' } };
 }
 
-export function lerMontagemGuardada(): Montagem | null {
-  const montagem = lerMontagem(ler(CHAVE_DA_MONTAGEM));
+export function lerMontagemGuardada(linha: LinhaDaMontagem = 'foto'): Montagem | null {
+  const montagem = lerMontagem(ler(chaveDaMontagem(linha)));
   return montagem ? conferirEnvio(montagem) : null;
 }
-export const guardarMontagem = (montagem: Montagem) => gravar(CHAVE_DA_MONTAGEM, montagem);
+export const guardarMontagem = (montagem: Montagem, linha: LinhaDaMontagem = 'foto') =>
+  gravar(chaveDaMontagem(linha), montagem);
 
 // Antes de abrir o montador: "Editar" (do carrinho) deixa guardada a peça escolhida,
 // e "Criar outra Divestir" deixa guardada uma montagem vazia. O montador lê o que
 // está guardado sempre que aparece (o site mantém a página escondida entre uma
-// visita e outra), então não precisa de nada no endereço.
-export function prepararEdicao(item: ItemDoCarrinho) {
-  guardarMontagem({
-    versao: 1,
-    modelagem: item.modelagem ?? null,
-    peca: item.peca,
-    cor: item.cor,
-    design: item.design,
-    tema: null,
-    lado: item.lado,
-    campos: item.campos,
-    tamanho: item.tamanho,
-    foto: { ...item.foto, aprovada: true },
-    editando: item.id,
-    noCarrinho: null,
-  });
+// visita e outra), então não precisa de nada no endereço. A peça sem foto é da linha de
+// frases e abre no montador dela: quem chama usa o endereço que volta daqui.
+export function prepararEdicao(item: ItemDoCarrinho): string {
+  const linha: LinhaDaMontagem = item.foto ? 'foto' : 'frase';
+  guardarMontagem(
+    {
+      versao: 1,
+      modelagem: item.modelagem ?? null,
+      peca: item.peca,
+      cor: item.cor,
+      design: item.design,
+      tema: null,
+      lado: item.lado,
+      campos: item.campos,
+      tamanho: item.tamanho,
+      foto: item.foto ? { ...item.foto, aprovada: true } : null,
+      editando: item.id,
+      noCarrinho: null,
+    },
+    linha,
+  );
+  return ENDERECO_DO_MONTADOR[linha];
 }
-
-export const prepararNovaMontagem = () => guardarMontagem(MONTAGEM_VAZIA);
+export const prepararNovaMontagem = (linha: LinhaDaMontagem = 'foto') => guardarMontagem(MONTAGEM_VAZIA, linha);
 export function lerCarrinhoGuardado(): Carrinho {
   const carrinho = lerCarrinho(ler(CHAVE_DO_CARRINHO));
   return { versao: 1, itens: carrinho.itens.map(conferirEnvio) };
@@ -161,8 +173,10 @@ export function tirarDoCarrinho(ids: string[]) {
   const atual = lerCarrinhoGuardado();
   const restantes = atual.itens.filter((item) => !ids.includes(item.id));
   if (restantes.length !== atual.itens.length) guardarCarrinho({ versao: 1, itens: restantes });
-  const montagem = lerMontagemGuardada();
-  if (montagem?.noCarrinho && ids.includes(montagem.noCarrinho)) guardarMontagem(MONTAGEM_VAZIA);
+  for (const linha of ['foto', 'frase'] as const) {
+    const montagem = lerMontagemGuardada(linha);
+    if (montagem?.noCarrinho && ids.includes(montagem.noCarrinho)) guardarMontagem(MONTAGEM_VAZIA, linha);
+  }
 }
 
 // Os pedidos feitos neste navegador (até 20, dos últimos 30 dias).
@@ -177,8 +191,9 @@ export function guardarPedido(pedido: PedidoGuardado) {
 export const chaveDaInteira = (chave: string) => `${chave}:inteira`;
 
 // As chaves do que cada foto tem guardado: o recorte e, se houver, a foto com fundo.
-export const chavesDasFotos = (fotos: { chave: string; inteira: boolean }[]) =>
-  fotos.flatMap((foto) => (foto.inteira ? [foto.chave, chaveDaInteira(foto.chave)] : [foto.chave]));
+// (Peça da linha de frases não tem foto.)
+export const chavesDasFotos = (fotos: ({ chave: string; inteira: boolean } | null)[]) =>
+  fotos.flatMap((foto) => (!foto ? [] : foto.inteira ? [foto.chave, chaveDaInteira(foto.chave)] : [foto.chave]));
 
 // Os recortes que ainda servem: o da montagem, os do carrinho e os dos pedidos (e a
 // foto com fundo de cada um).
@@ -186,7 +201,7 @@ export function recortesEmUso(montagem: Montagem | null, carrinho: Carrinho): Se
   const fotos = carrinho.itens.map((item) => item.foto);
   if (montagem?.foto) fotos.push(montagem.foto);
   for (const pedido of lerPedidosGuardados()) for (const item of pedido.itens) fotos.push(item.foto);
-  return new Set(fotos.flatMap((foto) => [foto.chave, chaveDaInteira(foto.chave)]));
+  return new Set(fotos.flatMap((foto) => (foto ? [foto.chave, chaveDaInteira(foto.chave)] : [])));
 }
 
 // Os recortes, no IndexedDB do navegador.

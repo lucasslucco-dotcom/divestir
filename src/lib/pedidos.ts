@@ -10,7 +10,9 @@ import { buscarPagamento, devolverPagamento, pagamentoEmTeste, type SituacaoDoPa
 import { LIMITE_DO_CARTAO } from './montagem/tipos';
 import {
   ehConfigDoMolde,
+  ehDeFrase,
   ladosDaPeca,
+  limparFrase,
   limparTextoDaEstampa,
   valorDoCampo,
   type AreasDaPeca,
@@ -68,7 +70,8 @@ function lerPeca(valor: unknown): PecaDoCheckout | null {
   const campos: Record<string, string> = {};
   if (p.campos && typeof p.campos === 'object') {
     for (const [chave, v] of Object.entries(p.campos as Record<string, unknown>)) {
-      if (/^[a-z_]{1,30}$/.test(chave) && typeof v === 'string') campos[chave] = v.trim().slice(0, 40);
+      // 60 letras é o limite da frase livre; o limite de cada campo é conferido com o design.
+      if (/^[a-z_]{1,30}$/.test(chave) && typeof v === 'string') campos[chave] = v.trim().slice(0, 60);
     }
   }
   const presente = p.presente && typeof p.presente === 'object' ? (p.presente as Record<string, unknown>) : null;
@@ -276,36 +279,51 @@ export async function criarPedido(pedido: PedidoDoCheckout): Promise<PedidoCriad
     for (const campo of config.campos) {
       // Só o que sai na estampa: emoji e símbolos ficam de fora, como no montador.
       // No campo de opções, só vale uma das opções do design (sem escolha, a primeira).
+      // A frase livre (a linha de frases) aceita pontuação e quebra de linha.
       const valor = campo.opcoes?.length
         ? valorDoCampo(campo, p.campos)
-        : limparTextoDaEstampa(p.campos[campo.chave] ?? '');
-      if (!valor || valor.length > campo.max) throw new PedidoRecusado('Confere o nome que vai na estampa.', 409);
+        : (campo.frase ? limparFrase : limparTextoDaEstampa)(p.campos[campo.chave] ?? '');
+      if (!valor || valor.length > campo.max) {
+        throw new PedidoRecusado(
+          campo.frase ? 'Confere a frase que vai na estampa.' : 'Confere o nome que vai na estampa.',
+          409,
+        );
+      }
       campos[campo.chave] = valor;
     }
     const preco = precoDaPeca({ preco: peca.preco === null ? null : Number(peca.preco) }, teste);
     if (!preco) throw new PedidoRecusado('Essa peça ainda não está à venda.', 409);
     if (p.presente && !presente) throw new PedidoRecusado('A embalagem de presente ainda não está disponível.', 409);
     const lado: Lado = p.lado;
+    // Peça da linha de frases: a estampa é só a frase, sem foto. Quem diz é o design
+    // que está no banco, nunca o navegador.
+    const semFoto = ehDeFrase(config);
     return {
+      semFoto,
       pacote: lerPacote(peca.envio),
       linha: {
         peca_id: peca.id,
         cor_id: cor.id,
         design_id: design.id,
         tamanho: p.tamanho,
-        foto_id: p.foto.id,
+        foto_id: semFoto ? null : p.foto.id,
         campos,
         lado,
-        enquadramento: p.foto.enquadramento,
+        enquadramento: semFoto ? {} : p.foto.enquadramento,
         marca_no_peito: !!config.logo_peito && lado === 'costas' && !!areas.peito,
-        presente: p.presente ? { mensagem: p.presente.mensagem } : null,
+        // Sem presente, o campo nem vai: um "null" mandado aqui era guardado como um valor
+        // (e o quadro do painel marcava "Presente" em todo pedido).
+        ...(p.presente ? { presente: { mensagem: p.presente.mensagem } } : {}),
         preco: preco.valor,
         preco_presente: p.presente && presente ? presente.valor : 0,
       },
     };
   });
 
-  await conferirFotos(cliente, pedido.pecas);
+  await conferirFotos(
+    cliente,
+    pedido.pecas.filter((_, i) => !itens[i].semFoto),
+  );
 
   const subtotal = somar(...itens.map((i) => somar(i.linha.preco, i.linha.preco_presente)));
   let opcoes;
@@ -332,7 +350,7 @@ export async function criarPedido(pedido: PedidoDoCheckout): Promise<PedidoCriad
       whatsapp: contato.whatsapp,
       cpf: contato.cpf,
       endereco: { ...endereco, destinatario: pedido.destinatario ?? contato.nome },
-      presente: pedido.destinatario ? { destinatario: pedido.destinatario } : null,
+      ...(pedido.destinatario ? { presente: { destinatario: pedido.destinatario } } : {}),
       subtotal,
       desconto: 0,
       frete: frete.preco,

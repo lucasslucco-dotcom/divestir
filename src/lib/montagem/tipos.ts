@@ -86,7 +86,8 @@ export type ItemDoCarrinho = {
   lado: Lado;
   campos: Record<string, string>;
   tamanho: string;
-  foto: FotoDaMontagem;
+  // A foto da peça. Fica vazia nas peças da linha de frases, que não têm foto.
+  foto: FotoDaMontagem | null;
   presente: Presente | null;
 };
 
@@ -121,7 +122,8 @@ function campos(valor: unknown): Record<string, string> {
   const saida: Record<string, string> = {};
   for (const [chave, v] of Object.entries(valor as Record<string, unknown>)) {
     const t = texto(v);
-    if (t !== null && /^[a-z_]{1,30}$/.test(chave)) saida[chave] = t.slice(0, 40);
+    // 60 é o limite da frase livre (a linha de frases); os outros campos são menores.
+    if (t !== null && /^[a-z_]{1,30}$/.test(chave)) saida[chave] = t.slice(0, 60);
   }
   return saida;
 }
@@ -246,8 +248,11 @@ function lerItens(valor: unknown): ItemDoCarrinho[] {
     const l = lado(i.lado);
     const tamanho = texto(i.tamanho);
     // Peça cuja foto já passou do prazo sai do carrinho: a foto também já saiu do banco.
-    const foto = lerFoto(i.foto);
-    if (!id || !criadoEm || !peca || !cor || !design || !l || !tamanho || !foto) continue;
+    // Peça da linha de frases: guardada com "foto: null". Uma peça de foto cuja foto
+    // venceu (ou veio quebrada) sai do carrinho, como antes.
+    const semFoto = i.foto === null;
+    const foto = semFoto ? null : lerFoto(i.foto);
+    if (!id || !criadoEm || !peca || !cor || !design || !l || !tamanho || (!semFoto && !foto)) continue;
     itens.push({
       id,
       criadoEm,

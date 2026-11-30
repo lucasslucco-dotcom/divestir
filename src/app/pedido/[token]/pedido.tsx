@@ -7,7 +7,6 @@ import type { SituacaoDoPedido } from '@/lib/checkout';
 import { codigoNovo } from '@/lib/foto/guardar';
 import { DIAS_SEM_PAGAR, INSTAGRAM, MINUTOS_DO_PIX, prazoComEntrega, PRAZO_EM_TEXTO, reais } from '@/lib/loja';
 import {
-  chaveDaInteira,
   chavesDasFotos,
   lerPedidoGuardado,
   prepararNovaMontagem,
@@ -15,7 +14,14 @@ import {
 } from '@/lib/montagem/guardar';
 import type { PedidoGuardado } from '@/lib/montagem/tipos';
 import type { Design } from '@/lib/molde/tipos';
-import { AvisoDeTeste, linhasDoCarrinho, MiniaturaDaPeca, useRecortes } from '../../carrinho/carrinho';
+import {
+  AvisoDeTeste,
+  linhasDoCarrinho,
+  MiniaturaDaPeca,
+  recorteDaPeca,
+  textoDaEstampa,
+  useRecortes,
+} from '../../carrinho/carrinho';
 import { IconeAlerta, IconeCarregando, IconeCopiar, IconeSim } from '../../montar/icones';
 import { linkDeTexto } from '../../montar/passo-foto';
 import { PagamentoMercadoPago, type Envio } from './pagamento-mp';
@@ -329,13 +335,12 @@ export function Pedido({
           <li key={linha.item.id} className={forma === 'lista' ? 'flex items-start gap-3' : undefined}>
             <MiniaturaDaPeca
               linha={linha}
-              recorte={recortes[linha.item.foto.chave]}
-              inteira={recortes[chaveDaInteira(linha.item.foto.chave)]}
+              {...recorteDaPeca(recortes, linha.item)}
               className={forma === 'grade' ? 'w-full' : 'w-14'}
             />
             <div className="min-w-0">
               <p className={`${forma === 'grade' ? 'mt-2' : ''} text-[0.9375rem] leading-snug font-semibold`}>
-                {(linha.item.campos.nome ?? '').toLocaleUpperCase('pt-BR')}
+                {textoDaEstampa(linha.item)}
               </p>
               <p className="text-sm leading-5">
                 {linha.nome} · {linha.detalhes}
@@ -427,7 +432,7 @@ export function Pedido({
               <button type="button" onClick={() => void copiar(link, 'link')} className={linkDeTexto}>
                 {copiado === 'link' ? 'Link copiado!' : 'Copiar o link do pedido'}
               </button>
-              <Link href="/montar" onClick={prepararNovaMontagem} className={linkDeTexto}>
+              <Link href="/montar" onClick={() => prepararNovaMontagem()} className={linkDeTexto}>
                 Criar outra Divestir
               </Link>
             </div>

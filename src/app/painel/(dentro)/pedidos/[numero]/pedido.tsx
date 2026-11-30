@@ -6,6 +6,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { ENQUADRAMENTO_INICIAL, medirRecorte, type Geometria } from '@/lib/foto/enquadramento';
 import { reais } from '@/lib/loja';
 import { baixar, gerarEstampa, gerarMarcaNoPeito, MARCA_NO_PEITO_CM, tamanhoDaEstampaCm } from '@/lib/molde/impressao';
+import { ehDeFrase } from '@/lib/molde/tipos';
 import { NOME_DO_AVISO, nomeDoStatus, type Status } from '@/lib/painel/status';
 import type { FotosDoItem, ItemDoPedido, PedidoInteiro } from '@/lib/painel/tipos';
 import { IconeAlerta, IconeCarregando, IconeCopiar, IconePresente, IconeSim } from '../../../../montar/icones';
@@ -118,17 +119,24 @@ function Peca({
   const comFundo = config.camadas.some((camada) => camada.tipo === 'foto' && 'fundo' in camada && camada.fundo);
   const { recorte, inteira } = useFotos(fotos, comFundo);
   const area = item.peca.areas?.[item.lado]?.previa ?? null;
-  const nome = (item.campos.nome ?? '').toLocaleUpperCase('pt-BR');
+  // Peça da linha de frases: a estampa é só a frase, no estilo escolhido. Não tem foto,
+  // recorte nem enquadramento.
+  const deFrase = ehDeFrase(config);
+  const nome = deFrase
+    ? (item.campos.nome ?? '').replace(/\s*\n\s*/g, ' / ')
+    : (item.campos.nome ?? '').toLocaleUpperCase('pt-BR');
   const enquadramento = { ...ENQUADRAMENTO_INICIAL, ...item.enquadramento };
   const pronta = recorte && recorte !== 'falhou' ? recorte : null;
-  const arte = pronta
-    ? ({
-        tipo: 'design',
-        design: item.design,
-        valores: item.campos,
-        foto: { url: pronta.url, geometria: pronta.geometria, enquadramento, inteira },
-      } as const)
-    : null;
+  const arte = deFrase
+    ? ({ tipo: 'design', design: item.design, valores: item.campos, foto: null } as const)
+    : pronta
+      ? ({
+          tipo: 'design',
+          design: item.design,
+          valores: item.campos,
+          foto: { url: pronta.url, geometria: pronta.geometria, enquadramento, inteira },
+        } as const)
+      : null;
   const outros = config.campos.filter((campo) => campo.chave !== 'nome' && item.campos[campo.chave]);
   const heic = /\.hei[cf]$/i.test(item.foto?.original ?? '');
 
@@ -137,7 +145,7 @@ function Peca({
   const inicio = `divestir-pedido-${numero}${total > 1 ? `-peca-${indice + 1}` : ''}`;
   const daPeca = [item.design.slug, item.peca.slug, item.cor.slug, item.tamanho].map(noNome).join('-');
   async function baixarArquivo(qual: Arquivo) {
-    if (gerando || !pronta) return;
+    if (gerando || (!pronta && !deFrase)) return;
     setGerando(qual);
     setErroDoArquivo(null);
     try {
@@ -146,7 +154,7 @@ function Peca({
           config,
           corDaPeca: item.cor.slug,
           valores: item.campos,
-          recorte: { url: pronta.url, geometria: pronta.geometria, enquadramento },
+          recorte: pronta ? { url: pronta.url, geometria: pronta.geometria, enquadramento } : null,
           larguraCm: estampaCm.largura,
           ano,
         });
@@ -156,7 +164,7 @@ function Peca({
           await gerarMarcaNoPeito(config, item.cor.slug),
           `${inicio}-marca-no-peito-${noNome(item.cor.slug)}-${MARCA_NO_PEITO_CM}cm.png`,
         );
-      } else {
+      } else if (pronta) {
         baixar(await recorteEmPng(pronta.url), `${inicio}-recorte.png`);
       }
     } catch (motivo) {
@@ -173,10 +181,11 @@ function Peca({
     <li className="border-t border-verde py-8 first:border-t-0 first:pt-0">
       <h3 className="text-lg leading-snug font-semibold">
         {total > 1 ? `Peça ${indice + 1} de ${total}: ` : ''}
-        {item.design.nome}
-        {nome ? ` · ${nome}` : ''}
+        {deFrase ? 'Frase' : item.design.nome}
+        {nome ? (deFrase ? `: “${nome}”` : ` · ${nome}`) : ''}
       </h3>
       <p className="mt-1 leading-snug">
+        {deFrase ? `Estilo ${item.design.nome} · ` : ''}
         {item.peca.nome} · {item.cor.nome} · tamanho <span className="font-semibold">{item.tamanho}</span> · estampa{' '}
         {LADO[item.lado]}
         {item.marca_no_peito ? ', com a marca no peito' : ''}
@@ -192,7 +201,7 @@ function Peca({
                 corDaPeca={item.cor.slug}
                 arte={arte}
                 perto={vista === 'perto'}
-                rotulo={`Prévia: ${item.design.nome} com o nome ${nome}, ${vista === 'perto' ? 'de perto' : 'na peça inteira'}`}
+                rotulo={`Prévia: ${item.design.nome} com ${deFrase ? 'a frase' : 'o nome'} ${nome}, ${vista === 'perto' ? 'de perto' : 'na peça inteira'}`}
                 className="rounded-xl"
               />
             ) : item.base ? (
@@ -213,61 +222,72 @@ function Peca({
             </figcaption>
           </figure>
         ))}
-        <figure>
-          {pronta ? (
-            // eslint-disable-next-line @next/next/no-img-element -- foto privada, por endereço assinado
-            <img
-              src={pronta.url}
-              alt="Recorte da foto do cliente"
-              className="aspect-[4/5] w-full rounded-xl bg-estudio object-contain"
-            />
-          ) : (
-            <div className="aspect-[4/5] w-full rounded-xl bg-estudio" />
-          )}
-          <figcaption className="mt-2 text-[0.8125rem] leading-snug">O recorte</figcaption>
-        </figure>
-        <figure>
-          {fotos.original && !heic ? (
-            // eslint-disable-next-line @next/next/no-img-element -- foto privada, por endereço assinado
-            <img
-              src={fotos.original}
-              alt="Foto original do cliente"
-              loading="lazy"
-              className="aspect-[4/5] w-full rounded-xl bg-estudio object-contain"
-            />
-          ) : (
-            <div className="flex aspect-[4/5] w-full items-center justify-center rounded-xl bg-estudio p-4 text-center text-[0.8125rem] leading-snug">
-              {fotos.original ? 'Foto do iPhone (HEIC): abra para ver.' : 'A foto original não está guardada.'}
-            </div>
-          )}
-          <figcaption className="mt-2 text-[0.8125rem] leading-snug">
-            A foto original
-            {item.foto?.largura && item.foto.altura ? ` · ${item.foto.largura} × ${item.foto.altura} px` : ''}
-            {fotos.original ? (
-              <>
-                {' · '}
-                <a
-                  href={fotos.original}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline underline-offset-[0.3em]"
-                >
-                  Abrir no tamanho real
-                </a>
-              </>
-            ) : null}
-          </figcaption>
-        </figure>
+        {deFrase ? null : (
+          <>
+            <figure>
+              {pronta ? (
+                // eslint-disable-next-line @next/next/no-img-element -- foto privada, por endereço assinado
+                <img
+                  src={pronta.url}
+                  alt="Recorte da foto do cliente"
+                  className="aspect-[4/5] w-full rounded-xl bg-estudio object-contain"
+                />
+              ) : (
+                <div className="aspect-[4/5] w-full rounded-xl bg-estudio" />
+              )}
+              <figcaption className="mt-2 text-[0.8125rem] leading-snug">O recorte</figcaption>
+            </figure>
+            <figure>
+              {fotos.original && !heic ? (
+                // eslint-disable-next-line @next/next/no-img-element -- foto privada, por endereço assinado
+                <img
+                  src={fotos.original}
+                  alt="Foto original do cliente"
+                  loading="lazy"
+                  className="aspect-[4/5] w-full rounded-xl bg-estudio object-contain"
+                />
+              ) : (
+                <div className="flex aspect-[4/5] w-full items-center justify-center rounded-xl bg-estudio p-4 text-center text-[0.8125rem] leading-snug">
+                  {fotos.original ? 'Foto do iPhone (HEIC): abra para ver.' : 'A foto original não está guardada.'}
+                </div>
+              )}
+              <figcaption className="mt-2 text-[0.8125rem] leading-snug">
+                A foto original
+                {item.foto?.largura && item.foto.altura ? ` · ${item.foto.largura} × ${item.foto.altura} px` : ''}
+                {fotos.original ? (
+                  <>
+                    {' · '}
+                    <a
+                      href={fotos.original}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-[0.3em]"
+                    >
+                      Abrir no tamanho real
+                    </a>
+                  </>
+                ) : null}
+              </figcaption>
+            </figure>
+          </>
+        )}
       </div>
 
-      {recorte === 'falhou' ? (
+      {recorte === 'falhou' && !deFrase ? (
         <p className="mt-4 flex items-start gap-2 leading-snug font-semibold">
           <IconeAlerta tamanho={18} className="mt-0.5 shrink-0" />O recorte desta peça não está guardado: a prévia não
           pôde ser montada aqui.
         </p>
       ) : null}
 
-      {pronta ? (
+      {deFrase ? (
+        <p className="mt-4 max-w-[64ch] text-[0.9375rem] leading-relaxed">
+          Essa peça é da linha de frases: não tem foto. Confira a frase letra por letra (acentos, maiúsculas e
+          pontuação) antes de aprovar: ela é impressa do jeito que está aqui.
+        </p>
+      ) : null}
+
+      {pronta || deFrase ? (
         <div className="mt-6">
           <h4 className="leading-snug font-semibold">Arquivos para a confecção</h4>
           <p className="mt-1 max-w-[64ch] text-[0.9375rem] leading-relaxed">
@@ -275,7 +295,7 @@ function Peca({
             <span className="font-semibold">
               {emCm(estampaCm.largura)} × {emCm(estampaCm.altura)} cm
             </span>
-            : já no tamanho de impressão, com a foto e o nome no lugar.
+            : já no tamanho de impressão, com {deFrase ? 'a frase' : 'a foto e o nome'} no lugar.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button type="button" className={botao} disabled={!!gerando} onClick={() => baixarArquivo('estampa')}>
@@ -293,11 +313,13 @@ function Peca({
                 {gerando === 'marca' ? 'Gerando…' : `Baixar a marca do peito (${MARCA_NO_PEITO_CM} cm)`}
               </button>
             ) : null}
-            <button type="button" className={botao} disabled={!!gerando} onClick={() => baixarArquivo('recorte')}>
-              {gerando === 'recorte' ? 'Gerando…' : 'Baixar só o recorte'}
-            </button>
+            {pronta ? (
+              <button type="button" className={botao} disabled={!!gerando} onClick={() => baixarArquivo('recorte')}>
+                {gerando === 'recorte' ? 'Gerando…' : 'Baixar só o recorte'}
+              </button>
+            ) : null}
           </div>
-          {recorteDeTeste ? (
+          {recorteDeTeste && !deFrase ? (
             <p className="mt-3 flex max-w-[64ch] items-start gap-2 text-[0.9375rem] leading-relaxed">
               <IconeAlerta tamanho={18} className="mt-0.5 shrink-0" />
               <span>
@@ -422,6 +444,9 @@ export function PedidoDoPainel({
   const agora = AGORA[status] ?? { titulo: nomeDoStatus(status), texto: '' };
   const e = pedido.endereco ?? {};
   const presente = pedido.presente ?? {};
+  // Peça com foto e peça da linha de frases (sem foto): o que conferir muda.
+  const temFrase = pedido.itens.some((item) => ehDeFrase(item.design.config));
+  const temFoto = pedido.itens.some((item) => !ehDeFrase(item.design.config));
   const recado = [...pedido.historico].reverse().find((h) => h.para === 'ajuste_foto')?.nota ?? null;
   const whatsapp = soDigitos(pedido.whatsapp);
   const primeiroNome = pedido.nome.trim().split(/\s+/)[0] ?? '';
@@ -473,7 +498,13 @@ export function PedidoDoPainel({
         <h2 id="agora" className="text-lg leading-snug font-semibold">
           {agora.titulo}
         </h2>
-        <p className="mt-1 max-w-[62ch] leading-relaxed">{agora.texto}</p>
+        <p className="mt-1 max-w-[62ch] leading-relaxed">
+          {status === 'revisao_arte' && !temFoto
+            ? 'Leia a frase de cada peça, letra por letra: acentos, maiúsculas e pontuação. Ela é impressa do jeito que o cliente escreveu. Se estiver tudo certo, aprove.'
+            : status === 'revisao_arte' && temFrase
+              ? `${agora.texto} Nas peças de frase, leia a frase letra por letra.`
+              : agora.texto}
+        </p>
         {status === 'ajuste_foto' && recado ? (
           <p className="mt-3 max-w-[62ch] leading-relaxed">
             Recado para o cliente: <span className="font-semibold">“{recado}”</span>
@@ -498,9 +529,11 @@ export function PedidoDoPainel({
               <button type="button" disabled={movendo} onClick={() => mover('em_producao')} className={principal}>
                 Aprovar a arte
               </button>
-              <button type="button" disabled={movendo} onClick={() => setPergunta('foto')} className={botao}>
-                Pedir outra foto
-              </button>
+              {temFoto ? (
+                <button type="button" disabled={movendo} onClick={() => setPergunta('foto')} className={botao}>
+                  Pedir outra foto
+                </button>
+              ) : null}
             </>
           ) : null}
           {status === 'ajuste_foto' ? (

@@ -15,6 +15,7 @@ import {
   chaveDaInteira,
   chavesDasFotos,
   lerRecorte,
+  ENDERECO_DO_MONTADOR,
   prepararEdicao,
   prepararNovaMontagem,
 } from '@/lib/montagem/guardar';
@@ -76,6 +77,16 @@ export function linhasDoCarrinho(
   });
 }
 
+// O nome (ou a frase) da peça, como aparece nas listas: em caixa alta e numa linha só.
+export const textoDaEstampa = (item: ItemDoCarrinho) =>
+  (item.campos.nome ?? '').replace(/\s*\n\s*/g, ' ').toLocaleUpperCase('pt-BR');
+
+// A foto de uma peça no que o useRecortes devolve (peça de frase não tem foto).
+export const recorteDaPeca = (recortes: Record<string, string | null>, item: ItemDoCarrinho) => ({
+  recorte: item.foto ? recortes[item.foto.chave] : null,
+  inteira: item.foto ? recortes[chaveDaInteira(item.foto.chave)] : null,
+});
+
 // Os recortes das fotos, lidos do armazenamento do navegador.
 export function useRecortes(chaves: string[]) {
   const [recortes, setRecortes] = useState<Record<string, string | null>>({});
@@ -117,10 +128,12 @@ export function MiniaturaDaPeca({
   className?: string;
 }) {
   const { item, previa } = linha;
-  const nomeNaArte = (item.campos.nome ?? '').toLocaleUpperCase('pt-BR');
+  const nomeNaArte = textoDaEstampa(item);
+  // Peça da linha de frases: a estampa é só a frase, sem foto.
+  const foto = item.foto;
   return (
     <div className={`shrink-0 ${className}`}>
-      {previa && previa.area && previa.design && recorte ? (
+      {previa && previa.area && previa.design && (foto ? recorte : true) ? (
         <TelaDaPrevia
           base={previa.base}
           area={previa.area}
@@ -129,10 +142,17 @@ export function MiniaturaDaPeca({
             tipo: 'design',
             design: previa.design,
             valores: item.campos,
-            foto: { url: recorte, geometria: item.foto.geometria, enquadramento: item.foto.enquadramento, inteira },
+            foto:
+              foto && recorte
+                ? { url: recorte, geometria: foto.geometria, enquadramento: foto.enquadramento, inteira }
+                : null,
           }}
           perto
-          rotulo={`Prévia ilustrativa: ${previa.design.nome} com o nome ${nomeNaArte}, ${minusculo(linha.nome)}`}
+          rotulo={
+            foto
+              ? `Prévia ilustrativa: ${previa.design.nome} com o nome ${nomeNaArte}, ${minusculo(linha.nome)}`
+              : `Prévia ilustrativa: a frase ${nomeNaArte} no estilo ${previa.design.nome}, ${minusculo(linha.nome)}`
+          }
           adiar
           className="rounded-xl"
         />
@@ -394,7 +414,7 @@ export function Carrinho({
         <ul className="mt-6">
           {linhas.map((linha) => {
             const { item } = linha;
-            const nome = (item.campos.nome ?? '').toLocaleUpperCase('pt-BR');
+            const nome = textoDaEstampa(item);
             return (
               <li
                 key={item.id}
@@ -402,11 +422,7 @@ export function Carrinho({
                 className="scroll-mt-6 border-t border-verde py-6 first:border-t-0 first:pt-2"
               >
                 <div className="flex gap-4">
-                  <MiniaturaDaPeca
-                    linha={linha}
-                    recorte={recortes[item.foto.chave]}
-                    inteira={recortes[chaveDaInteira(item.foto.chave)]}
-                  />
+                  <MiniaturaDaPeca linha={linha} {...recorteDaPeca(recortes, item)} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-x-4">
                       <h2 className="min-w-0 text-lg leading-snug font-semibold">{linha.nome}</h2>
@@ -429,7 +445,11 @@ export function Carrinho({
                     ) : null}
                     <div className="mt-1 flex flex-wrap gap-x-6">
                       {!linha.foraDeLinha ? (
-                        <Link href="/montar" onClick={() => prepararEdicao(item)} className={linkDeTexto}>
+                        <Link
+                          href={ENDERECO_DO_MONTADOR[item.foto ? 'foto' : 'frase']}
+                          onClick={() => prepararEdicao(item)}
+                          className={linkDeTexto}
+                        >
                           Editar
                         </Link>
                       ) : null}
@@ -451,7 +471,7 @@ export function Carrinho({
                   <ReenvioDaFoto
                     aoEnviar={(foto) =>
                       mudar((itens) =>
-                        itens.map((i) => (i.id === item.id ? { ...i, foto: { ...i.foto, ...foto } } : i)),
+                        itens.map((i) => (i.id === item.id && i.foto ? { ...i, foto: { ...i.foto, ...foto } } : i)),
                       )
                     }
                   />
@@ -470,7 +490,7 @@ export function Carrinho({
           })}
         </ul>
         <div className="border-t border-verde pt-2 lg:hidden">
-          <Link href="/montar" onClick={prepararNovaMontagem} className={linkDeTexto}>
+          <Link href="/montar" onClick={() => prepararNovaMontagem()} className={linkDeTexto}>
             Criar outra Divestir
           </Link>
         </div>
@@ -524,7 +544,7 @@ export function Carrinho({
             </p>
           ) : null}
           <div className="hidden lg:block">
-            <Link href="/montar" onClick={prepararNovaMontagem} className={linkDeTexto}>
+            <Link href="/montar" onClick={() => prepararNovaMontagem()} className={linkDeTexto}>
               Criar outra Divestir
             </Link>
           </div>

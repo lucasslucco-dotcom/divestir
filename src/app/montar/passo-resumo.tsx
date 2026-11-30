@@ -43,6 +43,7 @@ export function PassoResumo({
   aoAjustarFoto,
   aoTrocarFoto,
   fotoSemQualidade,
+  frase = false,
 }: {
   r: Resolvida;
   nomeDaPeca: string;
@@ -62,6 +63,8 @@ export function PassoResumo({
   aoTrocarFoto: () => void;
   // A foto está abaixo da qualidade da estampa: dá para seguir, mas a pessoa fica sabendo.
   fotoSemQualidade: boolean;
+  // A peça é da linha de frases: a estampa é só a frase (em "nome"), no estilo escolhido.
+  frase?: boolean;
 }) {
   const [tentou, setTentou] = useState(false);
   const editando = situacao === 'editando';
@@ -94,8 +97,8 @@ export function PassoResumo({
   const linhas: [string, string][] = [
     ['Peça', nomeDaPeca],
     ['Cor', r.cor.nome],
-    ['Design', r.design?.nome ?? '—'],
-    ['Nome', nome ? nome.toLocaleUpperCase('pt-BR') : '—'],
+    [frase ? 'Estilo' : 'Design', r.design?.nome ?? '—'],
+    frase ? ['Frase', nome || '—'] : ['Nome', nome ? nome.toLocaleUpperCase('pt-BR') : '—'],
     // Os outros textos que o design pede (o ano do "Destino").
     ...(r.design?.config.campos ?? [])
       .filter((campo) => campo.chave !== 'nome')
@@ -115,7 +118,7 @@ export function PassoResumo({
     <>
       <div className="flex items-start gap-4">
         <div className="w-24 shrink-0 sm:w-28">
-          {base && area && foto && r.design ? (
+          {base && area && (foto || frase) && r.design ? (
             <TelaDaPrevia
               base={base}
               area={area}
@@ -136,7 +139,7 @@ export function PassoResumo({
               className="h-auto w-full rounded-xl bg-estudio"
             />
           ) : null}
-          {foto ? <p className="mt-1.5 text-[0.6875rem] leading-4 font-semibold">Prévia ilustrativa</p> : null}
+          {foto || frase ? <p className="mt-1.5 text-[0.6875rem] leading-4 font-semibold">Prévia ilustrativa</p> : null}
         </div>
         <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-[0.9375rem] leading-snug">
           {linhas.map(([rotuloDaLinha, valor]) => (
@@ -177,6 +180,11 @@ export function PassoResumo({
           </div>
         </div>
       ) : null}
+      {frase && nome && !falta.length ? (
+        <p className="mt-6 max-w-[38ch] text-[0.9375rem] leading-snug">
+          Confere na prévia como a frase ficou, letra por letra: é assim que ela vai para a estampa.
+        </p>
+      ) : null}
 
       <div className="mt-6">
         {editando ? (
@@ -216,7 +224,7 @@ export function PassoResumo({
               ? 'Salvar as mudanças'
               : mudou
                 ? 'Atualizar a peça do carrinho'
-                : !foto
+                : !foto && !frase
                   ? 'Adicionar ao carrinho'
                   : 'Ficou ótimo, pôr no carrinho'}
           </button>

@@ -14,7 +14,6 @@ import {
 import { codigoNovo } from '@/lib/foto/guardar';
 import { faixaDeDias, PRAZO_EM_DIAS, prazoComEntrega, precoDoPresente, reais, somar } from '@/lib/loja';
 import {
-  chaveDaInteira,
   chavesDasFotos,
   esperarEnvios,
   guardarCarrinho,
@@ -41,6 +40,8 @@ import {
   linhasDoCarrinho,
   MensagemDoPrazo,
   MiniaturaDaPeca,
+  recorteDaPeca,
+  textoDaEstampa,
   useRecortes,
   type LinhaDoCarrinho,
 } from '../carrinho/carrinho';
@@ -158,7 +159,13 @@ const ORDEM: Campo[] = [
   'termos',
 ];
 
-function conferir(f: Formulario, temPresente: boolean, opcoes: OpcaoDeFrete[]): Partial<Record<Campo, string>> {
+function conferir(
+  f: Formulario,
+  temPresente: boolean,
+  opcoes: OpcaoDeFrete[],
+  // O carrinho tem peça com foto (a confirmação pede a autorização de quem aparece nela).
+  temFoto: boolean,
+): Partial<Record<Campo, string>> {
   const erros: Partial<Record<Campo, string>> = {};
   if (!nomeCompletoValido(f.nome)) erros.nome = 'Escreve o nome e o sobrenome.';
   if (!emailValido(f.email)) erros.email = 'Confere o e-mail: parece que falta alguma coisa.';
@@ -174,7 +181,11 @@ function conferir(f: Formulario, temPresente: boolean, opcoes: OpcaoDeFrete[]): 
   if (f.cidade.trim().length < 2) erros.cidade = 'Escreve a cidade.';
   if (!ufValida(f.uf)) erros.uf = 'Escolhe o estado.';
   if (!f.frete || !opcoes.some((o) => o.id === f.frete)) erros.frete = 'Escolhe como o pedido vai chegar.';
-  if (!f.termos) erros.termos = 'Para fechar o pedido, marca a autorização da foto.';
+  if (!f.termos) {
+    erros.termos = temFoto
+      ? 'Para fechar o pedido, marca a autorização da foto.'
+      : 'Para fechar o pedido, marca que você conferiu a frase.';
+  }
   return erros;
 }
 
@@ -259,14 +270,9 @@ function Resumo({
       <ul className="mt-4 space-y-3">
         {linhas.map((linha) => (
           <li key={linha.item.id} className="flex items-start gap-3">
-            <MiniaturaDaPeca
-              linha={linha}
-              recorte={recortes[linha.item.foto.chave]}
-              inteira={recortes[chaveDaInteira(linha.item.foto.chave)]}
-              className="w-14"
-            />
+            <MiniaturaDaPeca linha={linha} {...recorteDaPeca(recortes, linha.item)} className="w-14" />
             <div className="min-w-0 flex-1 text-[0.9375rem] leading-snug">
-              <p className="font-semibold">{(linha.item.campos.nome ?? '').toLocaleUpperCase('pt-BR') || linha.nome}</p>
+              <p className="font-semibold">{textoDaEstampa(linha.item) || linha.nome}</p>
               <p>
                 {linha.nome} · {linha.detalhes}
                 {linha.item.presente ? ' · presente' : ''}
@@ -347,6 +353,9 @@ export function Checkout({
 
   const presente = precoDoPresente(modoDeTeste);
   const temPresente = !!carrinho?.itens.some((i) => i.presente);
+  // Peça com foto e peça da linha de frases (sem foto): a confirmação fala de cada uma.
+  const temFoto = !carrinho || carrinho.itens.some((i) => i.foto);
+  const temFrase = !!carrinho?.itens.some((i) => !i.foto);
 
   // Guarda o resultado da cotação, se ela ainda for a mais recente.
   function aplicarFrete(resultado: EstadoDoFrete, controle: AbortController) {
@@ -471,7 +480,7 @@ export function Checkout({
 
   const opcoes = frete?.estado === 'pronto' ? frete.opcoes : [];
   const escolhido = opcoes.find((o) => o.id === form.frete) ?? null;
-  const erros = conferir(form, temPresente, opcoes);
+  const erros = conferir(form, temPresente, opcoes, temFoto);
   const mostrar = (campo: Campo) => (tentou || tocados.has(campo) ? (erros[campo] ?? null) : null);
   const presentes = carrinho.itens.filter((i) => i.presente).length;
   const campo = (nome: Campo) => `${id}-${nome}`;
@@ -520,7 +529,7 @@ export function Checkout({
     // A foto original pode ainda estar chegando ao espaço privado (foto pesada, internet
     // lenta): o pedido espera por ela.
     setEsperandoFoto(true);
-    const chegaram = await esperarEnvios(carrinho.itens.map((i) => i.foto.chave));
+    const chegaram = await esperarEnvios(carrinho.itens.flatMap((i) => (i.foto ? [i.foto.chave] : [])));
     setEsperandoFoto(false);
     if (chegaram.some((chegou) => !chegou)) {
       setFalha({
@@ -545,7 +554,7 @@ export function Checkout({
           guardarCarrinho({
             versao: 1,
             itens: atual.itens.map((i) =>
-              pendentes.includes(i.id) ? { ...i, foto: { ...i.foto, original: 'falhou' } } : i,
+              pendentes.includes(i.id) && i.foto ? { ...i, foto: { ...i.foto, original: 'falhou' } } : i,
             ),
           });
         }
@@ -878,10 +887,18 @@ export function Checkout({
                     aria-describedby={mostrar('termos') ? `${campo('termos')}-erro` : undefined}
                     className="mt-0.5 size-5 shrink-0 cursor-pointer"
                   />
-                  <span className="text-[0.9375rem] leading-snug">
-                    <span className="font-semibold">Tenho autorização de quem aparece na foto</span> para usar a imagem
-                    dessa pessoa na minha Divestir. A foto serve só para fazer a peça.
-                  </span>
+                  {temFoto ? (
+                    <span className="text-[0.9375rem] leading-snug">
+                      <span className="font-semibold">Tenho autorização de quem aparece na foto</span> para usar a
+                      imagem dessa pessoa na minha Divestir. A foto serve só para fazer a peça.
+                      {temFrase ? ' E conferi a minha frase: ela vai para a estampa do jeito que eu escrevi.' : null}
+                    </span>
+                  ) : (
+                    <span className="text-[0.9375rem] leading-snug">
+                      <span className="font-semibold">Conferi a minha frase, letra por letra:</span> ela vai para a
+                      estampa do jeito que eu escrevi. A equipe da Divestir olha cada frase antes de fazer a peça.
+                    </span>
+                  )}
                 </label>
                 {mostrar('termos') ? <Erro id={`${campo('termos')}-erro`}>{mostrar('termos')}</Erro> : null}
               </div>
@@ -893,7 +910,8 @@ export function Checkout({
                   className="mt-0.5 size-5 shrink-0 cursor-pointer"
                 />
                 <span className="text-[0.9375rem] leading-snug">
-                  Topo que a Divestir mostre a minha peça e a foto em conteúdos da marca, como no Instagram.{' '}
+                  Topo que a Divestir mostre a minha peça
+                  {temFoto ? ' e a foto' : ''} em conteúdos da marca, como no Instagram.{' '}
                   <span className="whitespace-nowrap">(Opcional.)</span>
                 </span>
               </label>

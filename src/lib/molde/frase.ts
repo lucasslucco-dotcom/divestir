@@ -58,7 +58,9 @@ function criarRegua(ctx: CanvasRenderingContext2D, fonte: Fonte): Regua {
 type Palavra = { texto: string; quebraAntes: boolean };
 
 export function palavrasDaFrase(frase: string, tracoFica = false): Palavra[] {
-  const pedacos = tracoFica ? [frase.replace(/\n/g, ' ')] : frase.split(/\n| +- +/);
+  // O Enter da pessoa sempre começa uma linha; o traço solto também, menos no estilo em
+  // que ele fica escrito (o Mínimo).
+  const pedacos = frase.split(tracoFica ? /\n/ : /\n| +- +/);
   const palavras: Palavra[] = [];
   for (const pedaco of pedacos) {
     const doPedaco = pedaco.split(' ').filter(Boolean);

@@ -2,9 +2,9 @@ import Link from 'next/link';
 import { Cabecalho } from './cabecalho';
 import { Vitrine } from './vitrine';
 
-// As três linhas da Divestir (ideia do Lucas, 25/11/2026): a foto, que já existe, a
-// frase, que está sendo feita, e os designs prontos, que ele ainda vai criar. Linha sem
-// endereço aparece como "Em breve".
+// As três linhas da Divestir (ideia do Lucas, 25/11/2026): a foto, a frase (o montador
+// dela fica em /frase) e os designs prontos, que ele ainda vai criar. Linha sem endereço
+// aparece como "Em breve".
 const LINHAS: { titulo: string; texto: string; href: string | null; chamada?: string }[] = [
   {
     titulo: 'Com a sua foto',
@@ -14,8 +14,9 @@ const LINHAS: { titulo: string; texto: string; href: string | null; chamada?: st
   },
   {
     titulo: 'Com a sua frase',
-    texto: 'Você escreve o que quiser e o design faz o resto.',
-    href: null,
+    texto: 'Você escreve o que quiser e escolhe o estilo.',
+    href: '/frase',
+    chamada: 'Criar com frase',
   },
   {
     titulo: 'Designs Divestir',
