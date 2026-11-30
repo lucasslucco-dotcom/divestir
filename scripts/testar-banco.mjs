@@ -203,12 +203,50 @@ await confere(
   `insert into public.equipe (user_id, nome) values ('${CLIENTE}', 'novo') returning id`,
   'negado',
 );
+// Desde a migration papeis_no_banco, quem está logado só lê: gravar é pelo servidor do
+// site e pela rotina painel_mover_pedido (testada mais abaixo, em "Painel da equipe").
 await confere(
-  'muda o status de um pedido',
+  'NÃO muda o pedido direto na tabela',
   'authenticated',
   OPERACAO,
   "update public.pedidos set status = 'pago' returning id",
-  1,
+  'negado',
+);
+await confere(
+  'NÃO muda o total de um pedido',
+  'authenticated',
+  OPERACAO,
+  'update public.pedidos set total = 1 returning id',
+  'negado',
+);
+await confere('NÃO apaga pedido', 'authenticated', OPERACAO, 'delete from public.pedidos returning id', 'negado');
+await confere(
+  'NÃO muda o preço de uma peça',
+  'authenticated',
+  OPERACAO,
+  'update public.pecas set preco = 1 returning id',
+  'negado',
+);
+await confere(
+  'NÃO mexe nos designs',
+  'authenticated',
+  OPERACAO,
+  "update public.designs set status = 'encerrado' returning id",
+  'negado',
+);
+await confere(
+  'NÃO vira admin',
+  'authenticated',
+  OPERACAO,
+  "update public.equipe set papel = 'admin' returning id",
+  'negado',
+);
+await confere(
+  'NÃO apaga foto de cliente',
+  'authenticated',
+  OPERACAO,
+  'delete from public.fotos returning id',
+  'negado',
 );
 await confere(
   'vê os arquivos do espaço das fotos',
@@ -227,6 +265,13 @@ await confere(
 
 console.log('\nEquipe: admin');
 await confere('vê a equipe toda', 'authenticated', ADMIN, 'select * from public.equipe', 2);
+await confere(
+  'também NÃO grava direto na tabela (a equipe e o catálogo mudam pelo servidor do site)',
+  'authenticated',
+  ADMIN,
+  'update public.pecas set preco = 1 returning id',
+  'negado',
+);
 
 console.log('\nServidor do site (service_role)');
 await confere('lê os pedidos', 'service_role', null, 'select * from public.pedidos', 1);
