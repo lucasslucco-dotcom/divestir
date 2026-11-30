@@ -298,7 +298,9 @@ export async function criarPedido(pedido: PedidoDoCheckout): Promise<PedidoCriad
         lado,
         enquadramento: p.foto.enquadramento,
         marca_no_peito: !!config.logo_peito && lado === 'costas' && !!areas.peito,
-        presente: p.presente ? { mensagem: p.presente.mensagem } : null,
+        // Sem presente, o campo nem vai: um "null" mandado aqui era guardado como um valor
+        // (e o quadro do painel marcava "Presente" em todo pedido).
+        ...(p.presente ? { presente: { mensagem: p.presente.mensagem } } : {}),
         preco: preco.valor,
         preco_presente: p.presente && presente ? presente.valor : 0,
       },
@@ -332,7 +334,7 @@ export async function criarPedido(pedido: PedidoDoCheckout): Promise<PedidoCriad
       whatsapp: contato.whatsapp,
       cpf: contato.cpf,
       endereco: { ...endereco, destinatario: pedido.destinatario ?? contato.nome },
-      presente: pedido.destinatario ? { destinatario: pedido.destinatario } : null,
+      ...(pedido.destinatario ? { presente: { destinatario: pedido.destinatario } } : {}),
       subtotal,
       desconto: 0,
       frete: frete.preco,

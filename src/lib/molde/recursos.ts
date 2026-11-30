@@ -73,30 +73,36 @@ export function fontesDaPagina(): Promise<Fontes> {
     const pincel = estilo.getPropertyValue('--font-knewave').trim() || 'Georgia, serif';
     const bitmap = estilo.getPropertyValue('--font-press-start').trim() || 'monospace';
     const maquina = estilo.getPropertyValue('--font-courier-prime').trim() || 'monospace';
-    await Promise.all([
-      document.fonts.load(`400 100px ${titulo}`),
-      document.fonts.load(`700 100px ${texto}`),
-      document.fonts.load(`400 100px ${destaque}`),
-      document.fonts.load(`italic 400 100px ${destaque}`),
-      document.fonts.load(`500 100px ${cinema}`),
-      document.fonts.load(`700 100px ${cinema}`),
-      document.fonts.load(`900 100px ${cinema}`),
-      document.fonts.load(`400 100px ${vintage}`),
-      document.fonts.load(`900 100px ${show}`),
-      document.fonts.load(`400 100px ${bloco}`),
-      document.fonts.load(`400 100px ${colegial}`),
-      document.fonts.load(`900 100px ${realeza}`),
-      document.fonts.load(`900 100px ${astral}`),
-      document.fonts.load(`900 100px ${gotica}`),
-      document.fonts.load(`900 100px ${geometrica}`),
-      document.fonts.load(`400 100px ${redonda}`),
-      document.fonts.load(`900 100px ${pixel}`),
-      document.fonts.load(`400 100px ${doce}`),
-      document.fonts.load(`700 100px ${script}`),
-      document.fonts.load(`400 100px ${pincel}`),
-      document.fonts.load(`400 100px ${bitmap}`),
-      document.fonts.load(`700 100px ${maquina}`),
-    ]).catch(() => undefined);
+    // Cada fonte é carregada pelo nome dela, sem a reserva que o next/font cria junto
+    // ("graduate Fallback", uma fonte do aparelho): onde essa reserva não existe (Android,
+    // Linux), pedir as duas juntas falha na hora, e a estampa era desenhada antes de a
+    // letra de verdade chegar. E uma fonte que falha não apressa as outras (allSettled).
+    const carregar = (pedido: string, familias: string) =>
+      document.fonts.load(`${pedido} ${familias.split(',')[0].trim()}`);
+    await Promise.allSettled([
+      carregar('400 100px', titulo),
+      carregar('700 100px', texto),
+      carregar('400 100px', destaque),
+      carregar('italic 400 100px', destaque),
+      carregar('500 100px', cinema),
+      carregar('700 100px', cinema),
+      carregar('900 100px', cinema),
+      carregar('400 100px', vintage),
+      carregar('900 100px', show),
+      carregar('400 100px', bloco),
+      carregar('400 100px', colegial),
+      carregar('900 100px', realeza),
+      carregar('900 100px', astral),
+      carregar('900 100px', gotica),
+      carregar('900 100px', geometrica),
+      carregar('400 100px', redonda),
+      carregar('900 100px', pixel),
+      carregar('400 100px', doce),
+      carregar('700 100px', script),
+      carregar('400 100px', pincel),
+      carregar('400 100px', bitmap),
+      carregar('700 100px', maquina),
+    ]);
     return {
       titulo: { familia: titulo, estilo: 'normal' },
       texto: { familia: texto, estilo: 'normal', peso: 700 },
