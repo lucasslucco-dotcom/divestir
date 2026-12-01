@@ -1104,7 +1104,7 @@ on conflict (slug) do update set
 -- muito · Não aceito devolução" e "Motivo: não aguento mais". O site põe o nome enorme em Anton e a foto na frente
 -- da estrela, com o selo e a faixa por cima dela. Serve a irmão e irmã sem mudar nada.
 insert into public.designs (slug, nome, status, ordem, drop_entrada, config) values
-  ('vende-se', 'Vende-se', 'ativo', 32, '2026-11-24', '{
+  ('vende-se', 'Vende-se', 'ativo', 32, '2026-12-01', '{
     "versao": 1,
     "proporcao": 0.62,
     "posicao": "costas",
@@ -1136,7 +1136,7 @@ on conflict (slug) do update set
 -- Áudios · Vídeos de festa" e "Meu silêncio custa um lanche". O site põe o nome enorme em Anton e a foto na frente
 -- da pasta, com a faixa por cima dela. Serve a irmão e irmã sem mudar nada.
 insert into public.designs (slug, nome, status, ordem, drop_entrada, config) values
-  ('tenho-os-prints', 'Tenho os Prints', 'ativo', 33, '2026-11-24', '{
+  ('tenho-os-prints', 'Tenho os Prints', 'ativo', 33, '2026-12-01', '{
     "versao": 1,
     "proporcao": 0.64,
     "posicao": "costas",
@@ -1167,7 +1167,8 @@ on conflict (slug) do update set
 -- a camada "frase" quebra em linhas e ajusta o tamanho sozinha. "linha": "frase" tira
 -- o design do caminho da foto. Os números saem de scripts/estilos-de-frase.py.
 -- Limite de letras: 60 nos estilos que empilham e 40 em College, Retrô e Pixel.
--- Nas costas, a frase começa 150 abaixo do alto da estampa, para não ficar na nuca.
+-- Nas costas, a frase começa 220 abaixo do alto da estampa (uns 8 cm na peça), para não
+-- ficar na nuca (escolha do Lucas, 01/12/2026).
 -- =====================================================================
 insert into public.designs (slug, nome, status, ordem, drop_entrada, config) values
   ('frase-impacto', 'Impacto', 'ativo', 101, '2026-11-30', '{
@@ -1177,7 +1178,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "titulo", "modo": "bloco", "x": 500, "topo": 150, "largura": 1000, "altura": 1132, "linhas_max": 6, "tamanho_maximo": 760, "entrelinha": 0.17}
+      {"tipo": "frase", "campo": "nome", "fonte": "titulo", "modo": "bloco", "x": 500, "topo": 220, "largura": 1000, "altura": 1062, "linhas_max": 6, "tamanho_maximo": 760, "entrelinha": 0.17}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1191,7 +1192,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "destaque-italico", "modo": "linhas", "x": 500, "topo": 190, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 270, "entrelinha": 1.0}
+      {"tipo": "frase", "campo": "nome", "fonte": "destaque-italico", "modo": "linhas", "x": 500, "topo": 260, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 270, "entrelinha": 1.0}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1205,7 +1206,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "colegial", "modo": "arco", "x": 500, "topo": 180, "largura": 1000, "altura": 760, "linhas_max": 2, "tamanho_maximo": 330, "curva": 95, "segunda": 0.62, "contorno": {"folga": 0.075, "linha": 0.055}}
+      {"tipo": "frase", "campo": "nome", "fonte": "colegial", "modo": "arco", "x": 500, "topo": 250, "largura": 1000, "altura": 760, "linhas_max": 2, "tamanho_maximo": 330, "curva": 95, "segunda": 0.62, "contorno": {"folga": 0.075, "linha": 0.055}}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1219,7 +1220,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "gotica", "modo": "linhas", "x": 500, "topo": 170, "largura": 1000, "altura": 820, "linhas_max": 4, "tamanho_maximo": 330, "entrelinha": 0.98}
+      {"tipo": "frase", "campo": "nome", "fonte": "gotica", "modo": "linhas", "x": 500, "topo": 240, "largura": 1000, "altura": 820, "linhas_max": 4, "tamanho_maximo": 330, "entrelinha": 0.98}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1233,7 +1234,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "script", "modo": "linhas", "x": 500, "topo": 240, "largura": 900, "altura": 620, "linhas_max": 3, "tamanho_maximo": 330, "entrelinha": 0.92, "giro": -6, "traco": {"arquivo": "/designs/frases/traco-retro.svg", "proporcao": 10.117, "sobra": 0.02, "desce": 0.1}}
+      {"tipo": "frase", "campo": "nome", "fonte": "script", "modo": "linhas", "x": 500, "topo": 310, "largura": 900, "altura": 620, "linhas_max": 3, "tamanho_maximo": 330, "entrelinha": 0.92, "giro": -6, "traco": {"arquivo": "/designs/frases/traco-retro.svg", "proporcao": 10.117, "sobra": 0.02, "desce": 0.1}}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1247,7 +1248,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "bitmap", "modo": "linhas", "x": 500, "topo": 180, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 150, "entrelinha": 1.3}
+      {"tipo": "frase", "campo": "nome", "fonte": "bitmap", "modo": "linhas", "x": 500, "topo": 250, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 150, "entrelinha": 1.3}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1261,7 +1262,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "pincel", "modo": "linhas", "x": 500, "topo": 230, "largura": 940, "altura": 800, "linhas_max": 4, "tamanho_maximo": 300, "entrelinha": 1.05, "giro": -4}
+      {"tipo": "frase", "campo": "nome", "fonte": "pincel", "modo": "linhas", "x": 500, "topo": 300, "largura": 940, "altura": 800, "linhas_max": 4, "tamanho_maximo": 300, "entrelinha": 1.05, "giro": -4}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
