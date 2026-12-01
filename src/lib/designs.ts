@@ -15,7 +15,7 @@ export async function carregarDesigns(): Promise<Design[]> {
   const supabase = criarClientePublico();
   const { data, error } = await supabase
     .from('designs')
-    .select('slug, nome, config, drop_entrada, drop_saida')
+    .select('slug, nome, config, drop_entrada, drop_saida, miniatura_url')
     .eq('status', 'ativo')
     .order('ordem');
   if (error || !data) throw new Error(`Não foi possível carregar os designs: ${error?.message ?? 'resposta vazia'}`);
@@ -27,5 +27,6 @@ export async function carregarDesigns(): Promise<Design[]> {
       nome: design.nome,
       config: design.config,
       drop: { entrada: design.drop_entrada, saida: design.drop_saida },
+      mockup: design.miniatura_url || null,
     }));
 }

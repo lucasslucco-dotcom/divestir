@@ -319,6 +319,10 @@ export type Design = {
   // Datas do drop (AAAA-MM-DD): o selo "Novo" nas duas primeiras semanas e
   // "Últimos dias" na semana final (briefing, "Mecânica de drops").
   drop?: { entrada: string | null; saida: string | null };
+  // O mockup do design: a imagem conceito aprovada, com uma foto ilustrativa (em
+  // `public/designs/mockups/`). É o exemplo que o montador mostra enquanto a pessoa
+  // não manda a foto ou não escreve a frase (pedido do Lucas, 30/11/2026).
+  mockup?: string | null;
 };
 
 export const LARGURA_DA_ARTE = 1000;

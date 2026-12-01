@@ -518,7 +518,37 @@ export function Montador({ catalogo, designs }: { catalogo: Catalogo; designs: D
     r.design && (fotoDaPrevia || comExemplo)
       ? { tipo: 'design', design: r.design, valores: valoresDoDesign(r.design), foto: fotoDoDesign(r.design) }
       : null;
-  if (arteDaPeca && r.design) {
+  // Sem a foto da pessoa, o exemplo do design escolhido é o mockup dele (pedido do
+  // Lucas, 30/11/2026): a vista grande mostra o mockup, e as pequenas, a peça como ela
+  // é, de frente e de costas. A prévia montada entra quando a foto chega.
+  const mockup = comExemplo ? (r.design?.mockup ?? null) : null;
+  if (mockup && r.design) {
+    vistas.push({
+      vista: 'perto',
+      legenda: 'Exemplo',
+      acao: 'Ver o exemplo do design',
+      base: fotosDaCor[r.lado] ?? '',
+      area: null,
+      arte: null,
+      perto: false,
+      rotulo: `Exemplo do design ${r.design.nome}, com uma foto ilustrativa`,
+      imagem: mockup,
+    });
+    for (const lado of ['frente', 'costas'] as const) {
+      const base = fotosDaCor[lado];
+      if (!base) continue;
+      vistas.push({
+        vista: lado,
+        legenda: lado === 'frente' ? 'Frente' : 'Costas',
+        acao: lado === 'frente' ? 'Ver a frente' : 'Ver as costas',
+        base,
+        area: null,
+        arte: null,
+        perto: false,
+        rotulo: `${pecaNome} ${minusculo(r.cor.nome)}, ${lado === 'frente' ? 'de frente' : 'de costas'}`,
+      });
+    }
+  } else if (arteDaPeca && r.design) {
     const arte = arteDaPeca;
     const area = r.peca.areas[r.lado]?.previa ?? null;
     const baseDaEstampa = fotosDaCor[r.lado];

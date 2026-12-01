@@ -1167,6 +1167,7 @@ on conflict (slug) do update set
 -- a camada "frase" quebra em linhas e ajusta o tamanho sozinha. "linha": "frase" tira
 -- o design do caminho da foto. Os números saem de scripts/estilos-de-frase.py.
 -- Limite de letras: 60 nos estilos que empilham e 40 em College, Retrô e Pixel.
+-- Nas costas, a frase começa 150 abaixo do alto da estampa, para não ficar na nuca.
 -- =====================================================================
 insert into public.designs (slug, nome, status, ordem, drop_entrada, config) values
   ('frase-impacto', 'Impacto', 'ativo', 101, '2026-11-30', '{
@@ -1176,7 +1177,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "titulo", "modo": "bloco", "x": 500, "topo": 0, "largura": 1000, "altura": 1282, "linhas_max": 6, "tamanho_maximo": 760, "entrelinha": 0.17}
+      {"tipo": "frase", "campo": "nome", "fonte": "titulo", "modo": "bloco", "x": 500, "topo": 150, "largura": 1000, "altura": 1132, "linhas_max": 6, "tamanho_maximo": 760, "entrelinha": 0.17}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1190,7 +1191,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "destaque-italico", "modo": "linhas", "x": 500, "topo": 40, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 270, "entrelinha": 1.0}
+      {"tipo": "frase", "campo": "nome", "fonte": "destaque-italico", "modo": "linhas", "x": 500, "topo": 190, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 270, "entrelinha": 1.0}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1204,7 +1205,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "colegial", "modo": "arco", "x": 500, "topo": 30, "largura": 1000, "altura": 760, "linhas_max": 2, "tamanho_maximo": 330, "curva": 95, "segunda": 0.62, "contorno": {"folga": 0.075, "linha": 0.055}}
+      {"tipo": "frase", "campo": "nome", "fonte": "colegial", "modo": "arco", "x": 500, "topo": 180, "largura": 1000, "altura": 760, "linhas_max": 2, "tamanho_maximo": 330, "curva": 95, "segunda": 0.62, "contorno": {"folga": 0.075, "linha": 0.055}}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1218,7 +1219,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "gotica", "modo": "linhas", "x": 500, "topo": 20, "largura": 1000, "altura": 820, "linhas_max": 4, "tamanho_maximo": 330, "entrelinha": 0.98}
+      {"tipo": "frase", "campo": "nome", "fonte": "gotica", "modo": "linhas", "x": 500, "topo": 170, "largura": 1000, "altura": 820, "linhas_max": 4, "tamanho_maximo": 330, "entrelinha": 0.98}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1232,7 +1233,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "script", "modo": "linhas", "x": 500, "topo": 90, "largura": 900, "altura": 620, "linhas_max": 3, "tamanho_maximo": 330, "entrelinha": 0.92, "giro": -6, "traco": {"arquivo": "/designs/frases/traco-retro.svg", "proporcao": 10.117, "sobra": 0.02, "desce": 0.1}}
+      {"tipo": "frase", "campo": "nome", "fonte": "script", "modo": "linhas", "x": 500, "topo": 240, "largura": 900, "altura": 620, "linhas_max": 3, "tamanho_maximo": 330, "entrelinha": 0.92, "giro": -6, "traco": {"arquivo": "/designs/frases/traco-retro.svg", "proporcao": 10.117, "sobra": 0.02, "desce": 0.1}}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1246,7 +1247,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "bitmap", "modo": "linhas", "x": 500, "topo": 30, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 150, "entrelinha": 1.3}
+      {"tipo": "frase", "campo": "nome", "fonte": "bitmap", "modo": "linhas", "x": 500, "topo": 180, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 150, "entrelinha": 1.3}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 40, "caixa": "alta", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1260,7 +1261,7 @@ insert into public.designs (slug, nome, status, ordem, drop_entrada, config) val
     "posicao": "costas",
     "tamanho": "grande",
     "camadas": [
-      {"tipo": "frase", "campo": "nome", "fonte": "pincel", "modo": "linhas", "x": 500, "topo": 80, "largura": 940, "altura": 800, "linhas_max": 4, "tamanho_maximo": 300, "entrelinha": 1.05, "giro": -4}
+      {"tipo": "frase", "campo": "nome", "fonte": "pincel", "modo": "linhas", "x": 500, "topo": 230, "largura": 940, "altura": 800, "linhas_max": 4, "tamanho_maximo": 300, "entrelinha": 1.05, "giro": -4}
     ],
     "campos": [{"chave": "nome", "rotulo": "Sua frase", "max": 60, "caixa": "livre", "frase": true, "exemplo": "Sua frase aqui"}],
     "tintas": {"preto": "creme-quente", "branco": "verde-escuro", "creme": "verde-escuro"},
@@ -1289,3 +1290,18 @@ on conflict (slug) do update set
 -- O Letreiro (letreiro de cinema, conceito Bia & Caio) saiu da linha por decisão do Lucas
 -- (10/11/2026). Onde ele já existir no banco, fica encerrado.
 update public.designs set status = 'encerrado' where slug = 'letreiro';
+
+-- =====================================================================
+-- Mockups (pedido do Lucas, 30/11/2026): enquanto a pessoa não manda a foto, o
+-- montador mostra o mockup de cada design, a imagem conceito aprovada com uma foto
+-- ilustrativa. Os arquivos ficam em public/designs/mockups/ e passam antes pelo
+-- scripts/preparar-mockups.py. Design sem mockup segue com a foto de exemplo do tema.
+-- =====================================================================
+update public.designs set miniatura_url = '/designs/mockups/' || slug || '.jpg'
+where slug in (
+  'fa-clube', 'figurinha-rara', 'tocando-agora', 'alto-em', 'mestre-da-brasa',
+  'modo-casal', 'destino', 'previsao-do-tempo',
+  'mae-com-acucar', 'cinco-estrelas', 'feita-a-mao', 'casa-da-vo',
+  'obra-prima', 'familia-coruja', 'chefe-da-casa', 'centro-do-universo',
+  'segundo-lugar', 'vende-se', 'tenho-os-prints'
+);

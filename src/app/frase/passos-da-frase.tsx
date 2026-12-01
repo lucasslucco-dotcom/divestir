@@ -4,7 +4,8 @@ import { useId, useState } from 'react';
 import type { Cor, Peca } from '@/lib/catalogo';
 import { limparFrase, temSimboloForaDaFrase, tirarSimbolosDaFrase, type Design, type Lado } from '@/lib/molde/tipos';
 import { IconeAlerta } from '../montar/icones';
-import { OndeVaiAEstampa } from '../montar/passo-design';
+import { ImagemDeExemplo } from '../montar/doca';
+import { OndeVaiAEstampa, molduraDaMiniatura } from '../montar/passo-design';
 import { TelaDaPrevia } from '../montar/tela-da-previa';
 
 // Os dois passos que só a linha de frases tem: a frase (um campo só, em que a pessoa
@@ -174,8 +175,16 @@ export function PassoEstilo({
                 onChange={() => aoEscolher(opcao.slug)}
                 className="peer sr-only"
               />
-              <span className="block overflow-hidden rounded-xl border-2 border-transparent bg-estudio transition-colors duration-200 ease-saida peer-checked:border-verde peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-verde">
-                {base && area ? (
+              <span className={molduraDaMiniatura}>
+                {comExemplo && opcao.mockup ? (
+                  // Antes de a pessoa escrever, o exemplo é o mockup do estilo.
+                  <ImagemDeExemplo
+                    src={opcao.mockup}
+                    rotulo={`Exemplo do estilo ${opcao.nome}`}
+                    sizes="(min-width: 1024px) 12rem, (min-width: 640px) 30vw, 44vw"
+                    className="rounded-lg"
+                  />
+                ) : base && area ? (
                   <TelaDaPrevia
                     base={base}
                     area={area}
@@ -184,9 +193,10 @@ export function PassoEstilo({
                     perto
                     rotulo={rotuloDoEstilo(opcao)}
                     adiar
+                    className="rounded-lg"
                   />
                 ) : (
-                  <span className="block aspect-[4/5]" />
+                  <span className="block aspect-[4/5] rounded-lg bg-estudio" />
                 )}
               </span>
               <span className="mt-1.5 block text-sm leading-5 font-semibold">{opcao.nome}</span>
@@ -196,7 +206,7 @@ export function PassoEstilo({
       </div>
       <p className="mt-3 max-w-[42ch] text-xs leading-relaxed">
         {comExemplo
-          ? 'Prévias ilustrativas. A sua frase entra no lugar assim que você escrever.'
+          ? 'Imagens de exemplo. A sua frase entra no lugar assim que você escrever.'
           : 'Prévias ilustrativas, com a sua frase.'}
       </p>
       {curtos.length ? (

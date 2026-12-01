@@ -12,14 +12,16 @@ def estilo(slug, nome, camada, max_, caixa, proporcao=0.78, posicao='costas', gr
     c["pecas_permitidas"] = PECAS
     c["logo_peito"] = posicao == 'costas'
     return slug, {"nome": nome, "config": c}
+# Nas costas, a frase começa 150 abaixo do alto da estampa (uns 5 cm na peça): colada no
+# alto, ela ficava perto demais da nuca (pedido do Lucas, 30/11/2026).
 ESTILOS = [
-  estilo('frase-impacto', 'Impacto', {"fonte": "titulo", "modo": "bloco", "x": 500, "topo": 0, "largura": 1000, "altura": 1282, "linhas_max": 6, "tamanho_maximo": 760, "entrelinha": 0.17}, 60, 'alta'),
-  estilo('frase-classico', 'Clássico', {"fonte": "destaque-italico", "modo": "linhas", "x": 500, "topo": 40, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 270, "entrelinha": 1.0}, 60, 'livre'),
-  estilo('frase-college', 'College', {"fonte": "colegial", "modo": "arco", "x": 500, "topo": 30, "largura": 1000, "altura": 760, "linhas_max": 2, "tamanho_maximo": 330, "curva": 95, "segunda": 0.62, "contorno": {"folga": 0.075, "linha": 0.055}}, 40, 'alta'),
-  estilo('frase-gotico', 'Gótico', {"fonte": "gotica", "modo": "linhas", "x": 500, "topo": 20, "largura": 1000, "altura": 820, "linhas_max": 4, "tamanho_maximo": 330, "entrelinha": 0.98}, 60, 'livre'),
-  estilo('frase-retro', 'Retrô', {"fonte": "script", "modo": "linhas", "x": 500, "topo": 90, "largura": 900, "altura": 620, "linhas_max": 3, "tamanho_maximo": 330, "entrelinha": 0.92, "giro": -6, "traco": {"arquivo": "/designs/frases/traco-retro.svg", "proporcao": 10.117, "sobra": 0.02, "desce": 0.1}}, 40, 'livre'),
-  estilo('frase-pixel', 'Pixel', {"fonte": "bitmap", "modo": "linhas", "x": 500, "topo": 30, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 150, "entrelinha": 1.3}, 40, 'alta'),
-  estilo('frase-manuscrito', 'Manuscrito', {"fonte": "pincel", "modo": "linhas", "x": 500, "topo": 80, "largura": 940, "altura": 800, "linhas_max": 4, "tamanho_maximo": 300, "entrelinha": 1.05, "giro": -4}, 60, 'livre'),
+  estilo('frase-impacto', 'Impacto', {"fonte": "titulo", "modo": "bloco", "x": 500, "topo": 150, "largura": 1000, "altura": 1132, "linhas_max": 6, "tamanho_maximo": 760, "entrelinha": 0.17}, 60, 'alta'),
+  estilo('frase-classico', 'Clássico', {"fonte": "destaque-italico", "modo": "linhas", "x": 500, "topo": 190, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 270, "entrelinha": 1.0}, 60, 'livre'),
+  estilo('frase-college', 'College', {"fonte": "colegial", "modo": "arco", "x": 500, "topo": 180, "largura": 1000, "altura": 760, "linhas_max": 2, "tamanho_maximo": 330, "curva": 95, "segunda": 0.62, "contorno": {"folga": 0.075, "linha": 0.055}}, 40, 'alta'),
+  estilo('frase-gotico', 'Gótico', {"fonte": "gotica", "modo": "linhas", "x": 500, "topo": 170, "largura": 1000, "altura": 820, "linhas_max": 4, "tamanho_maximo": 330, "entrelinha": 0.98}, 60, 'livre'),
+  estilo('frase-retro', 'Retrô', {"fonte": "script", "modo": "linhas", "x": 500, "topo": 240, "largura": 900, "altura": 620, "linhas_max": 3, "tamanho_maximo": 330, "entrelinha": 0.92, "giro": -6, "traco": {"arquivo": "/designs/frases/traco-retro.svg", "proporcao": 10.117, "sobra": 0.02, "desce": 0.1}}, 40, 'livre'),
+  estilo('frase-pixel', 'Pixel', {"fonte": "bitmap", "modo": "linhas", "x": 500, "topo": 180, "largura": 1000, "altura": 760, "linhas_max": 4, "tamanho_maximo": 150, "entrelinha": 1.3}, 40, 'alta'),
+  estilo('frase-manuscrito', 'Manuscrito', {"fonte": "pincel", "modo": "linhas", "x": 500, "topo": 230, "largura": 940, "altura": 800, "linhas_max": 4, "tamanho_maximo": 300, "entrelinha": 1.05, "giro": -4}, 60, 'livre'),
   estilo('frase-minimo', 'Mínimo', {"fonte": "maquina", "modo": "linhas", "x": 500, "topo": 150, "largura": 1000, "altura": 240, "linhas_max": 3, "tamanho_maximo": 64, "entrelinha": 1.5, "traco_fica": True}, 60, 'baixa', proporcao=2.5, posicao='frente', grande=False),
 ]
 json.dump(dict(ESTILOS), open(sys.argv[1] if len(sys.argv) > 1 else 'frases.json', 'w'), ensure_ascii=False, indent=1)

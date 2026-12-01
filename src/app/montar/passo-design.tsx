@@ -3,12 +3,14 @@
 import { useId, useSyncExternalStore } from 'react';
 import type { Cor, Peca } from '@/lib/catalogo';
 import { TEMAS, designsDoTema, type Design, type Lado } from '@/lib/molde/tipos';
+import { ImagemDeExemplo } from './doca';
 import { TelaDaPrevia, type FotoDaPrevia } from './tela-da-previa';
 
 // Passo 2: o design, antes da foto (caminho novo, pedido do Lucas, 10/11/2026): a
 // pessoa diz para quem é, escolhe o design e só então manda a foto, que já é ajustada
-// nele. Antes da foto, cada miniatura mostra uma foto de exemplo do tema; depois, a
-// foto e o nome do cliente: é aqui que a pessoa se apaixona (briefing). Aqui também se
+// nele. Antes da foto, cada miniatura mostra o mockup do design (ou, no design que
+// ainda não tem mockup, uma foto de exemplo do tema); depois, a foto e o nome do
+// cliente: é aqui que a pessoa se apaixona (briefing). Aqui também se
 // escolhe onde vai a estampa (decisão do Lucas, 08/11/2026).
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -28,6 +30,12 @@ function seloDoDrop(design: Design, hoje: number) {
   if (Number.isFinite(entrada) && entrada <= hoje && hoje - entrada < 14 * DIA) return 'Novo';
   return null;
 }
+
+// A moldura de uma miniatura de design ou de estilo: a escolhida ganha a borda verde,
+// com um respiro de papel entre a borda e a imagem, para a borda aparecer também em
+// volta de um mockup, que tem o fundo verde.
+export const molduraDaMiniatura =
+  'block rounded-xl border-2 border-transparent p-0.5 transition-colors duration-200 ease-saida peer-checked:border-verde peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-verde';
 
 // Uma opção da pílula de escolha (Nas costas / Na frente), também usada no checkout.
 export const opcaoDaPilula =
@@ -148,8 +156,16 @@ export function PassoDesign({
                 onChange={() => aoEscolherDesign(opcaoDeDesign.slug)}
                 className="peer sr-only"
               />
-              <span className="block overflow-hidden rounded-xl border-2 border-transparent bg-estudio transition-colors duration-200 ease-saida peer-checked:border-verde peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-verde">
-                {base && area ? (
+              <span className={molduraDaMiniatura}>
+                {comExemplo && opcaoDeDesign.mockup ? (
+                  // Sem a foto da pessoa, o exemplo é o mockup do design.
+                  <ImagemDeExemplo
+                    src={opcaoDeDesign.mockup}
+                    rotulo={`Exemplo do design ${opcaoDeDesign.nome}`}
+                    sizes="(min-width: 640px) 11rem, 44vw"
+                    className="rounded-lg"
+                  />
+                ) : base && area ? (
                   <TelaDaPrevia
                     base={base}
                     area={area}
@@ -163,9 +179,10 @@ export function PassoDesign({
                     perto
                     rotulo={rotuloDoDesign(opcaoDeDesign)}
                     adiar
+                    className="rounded-lg"
                   />
                 ) : (
-                  <span className="block aspect-[4/5]" />
+                  <span className="block aspect-[4/5] rounded-lg bg-estudio" />
                 )}
               </span>
               <span className="mt-1.5 flex items-center justify-between gap-2">
@@ -182,7 +199,7 @@ export function PassoDesign({
       </div>
       <p className="mt-2 max-w-[42ch] text-xs leading-relaxed">
         {comExemplo
-          ? 'Prévias ilustrativas, com fotos de exemplo. A sua foto entra no lugar assim que você mandar.'
+          ? 'Imagens de exemplo. A sua foto entra no lugar assim que você mandar.'
           : 'Prévias ilustrativas, com a sua foto e o nome.'}
       </p>
 

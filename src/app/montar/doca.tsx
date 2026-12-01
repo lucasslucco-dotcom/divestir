@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import type { Cor } from '@/lib/catalogo';
 import type { Definicao } from '@/lib/foto/definicao';
 import {
@@ -31,7 +32,32 @@ export type DescricaoDaVista = {
   arte: ArteDaPrevia | null;
   perto: boolean;
   rotulo: string;
+  // Uma imagem pronta no lugar da prévia montada: o mockup do design, enquanto a
+  // pessoa não manda a foto (pedido do Lucas, 30/11/2026).
+  imagem?: string;
 };
+
+// O mockup de um design, na mesma moldura da prévia. O fundo verde é o do próprio
+// mockup, para a moldura não piscar enquanto a imagem chega.
+export function ImagemDeExemplo({
+  src,
+  rotulo,
+  sizes,
+  prioridade = false,
+  className,
+}: {
+  src: string;
+  rotulo: string;
+  sizes: string;
+  prioridade?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={`relative aspect-[4/5] overflow-hidden bg-verde ${className ?? ''}`}>
+      <Image src={src} alt={rotulo} fill sizes={sizes} preload={prioridade} className="object-cover" />
+    </div>
+  );
+}
 
 // O ajuste da foto, colado na prévia (pedido do Lucas, 10/11/2026): o zoom, "Trocar a
 // foto" e "Continuar" ficam à mão enquanto ele está aberto. Desde 18/11/2026 (versão
@@ -65,6 +91,12 @@ const botaoDeZoom =
 // O segundo botão da dupla (ao lado do ingresso): contorno verde, mesma altura.
 const botaoDeContorno =
   'inline-flex min-h-14 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-lg border-2 border-verde px-3 text-center text-[1.0625rem] leading-tight font-bold outline-offset-2 transition-colors duration-200 ease-saida hover:bg-verde hover:text-creme focus-visible:outline-2 focus-visible:outline-verde';
+
+const larguraDaVistaGrande =
+  'w-[calc(var(--altura-da-vista)*0.8)] rounded-2xl transition-[width] duration-200 ease-saida motion-reduce:transition-none';
+
+const contornoDaVistaPequena =
+  'rounded-xl outline-offset-2 group-hover:outline-1 group-hover:outline-verde group-focus-visible:outline-2 group-focus-visible:outline-verde';
 
 const selo = 'shrink-0 rounded-full border border-verde px-2.5 py-1 text-[0.6875rem] leading-4 font-semibold';
 
@@ -183,19 +215,29 @@ export function Doca({
       <div className="mx-auto w-fit">
         <div className="flex items-start justify-center gap-2 sm:gap-3">
           <div className="relative shrink-0">
-            <TelaDaPrevia
-              base={principal.base}
-              area={principal.area}
-              corDaPeca={cor.slug}
-              arte={principal.arte}
-              perto={principal.perto}
-              rotulo={principal.rotulo}
-              ajuste={ajuste?.mudar}
-              dica={ajuste?.dica}
-              aoTocar={ajuste?.aoTocar}
-              descricao={ajuste?.descricao}
-              className="w-[calc(var(--altura-da-vista)*0.8)] rounded-2xl transition-[width] duration-200 ease-saida motion-reduce:transition-none"
-            />
+            {principal.imagem ? (
+              <ImagemDeExemplo
+                src={principal.imagem}
+                rotulo={principal.rotulo}
+                sizes="(min-width: 1024px) 37rem, 60vw"
+                prioridade
+                className={larguraDaVistaGrande}
+              />
+            ) : (
+              <TelaDaPrevia
+                base={principal.base}
+                area={principal.area}
+                corDaPeca={cor.slug}
+                arte={principal.arte}
+                perto={principal.perto}
+                rotulo={principal.rotulo}
+                ajuste={ajuste?.mudar}
+                dica={ajuste?.dica}
+                aoTocar={ajuste?.aoTocar}
+                descricao={ajuste?.descricao}
+                className={larguraDaVistaGrande}
+              />
+            )}
             {/* Nenhum botão desenhado por cima da prévia: a vista inteira é o botão. */}
             {aoAjustar && !ajuste && !compacta && principal.arte?.tipo === 'design' ? (
               <button
@@ -220,15 +262,19 @@ export function Doca({
                     aria-label={v.acao}
                     className="group block w-full cursor-pointer text-center"
                   >
-                    <TelaDaPrevia
-                      base={v.base}
-                      area={v.area}
-                      corDaPeca={cor.slug}
-                      arte={v.arte}
-                      perto={v.perto}
-                      rotulo={v.rotulo}
-                      className="rounded-xl outline-offset-2 group-hover:outline-1 group-hover:outline-verde group-focus-visible:outline-2 group-focus-visible:outline-verde"
-                    />
+                    {v.imagem ? (
+                      <ImagemDeExemplo src={v.imagem} rotulo={v.rotulo} sizes="7.5rem" className={contornoDaVistaPequena} />
+                    ) : (
+                      <TelaDaPrevia
+                        base={v.base}
+                        area={v.area}
+                        corDaPeca={cor.slug}
+                        arte={v.arte}
+                        perto={v.perto}
+                        rotulo={v.rotulo}
+                        className={contornoDaVistaPequena}
+                      />
+                    )}
                     <span className="mt-1 block text-xs leading-4 font-semibold">{v.legenda}</span>
                   </button>
                 </li>
@@ -265,7 +311,7 @@ export function Doca({
               Com a foto de exemplo, o selo diz isso: a única pílula cheia da prévia. */}
           {exemplo ? (
             <span className="shrink-0 rounded-full bg-verde px-2.5 py-1 text-[0.6875rem] leading-4 font-semibold text-creme">
-              Foto de exemplo
+              {principal.imagem ? 'Imagem de exemplo' : 'Foto de exemplo'}
             </span>
           ) : (
             <span className={selo}>Prévia ilustrativa</span>
