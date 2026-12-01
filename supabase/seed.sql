@@ -1296,12 +1296,17 @@ update public.designs set status = 'encerrado' where slug = 'letreiro';
 -- montador mostra o mockup de cada design, a imagem conceito aprovada com uma foto
 -- ilustrativa. Os arquivos ficam em public/designs/mockups/ e passam antes pelo
 -- scripts/preparar-mockups.py. Design sem mockup segue com a foto de exemplo do tema.
+-- Os mockups dos estilos de frase são montados com o motor de verdade (a letra do site)
+-- em cima de uma camiseta estonada lisa, com frases de exemplo sem nome de marca.
 -- =====================================================================
 update public.designs set miniatura_url = '/designs/mockups/' || slug || '.jpg'
 where slug in (
-  'fa-clube', 'figurinha-rara', 'tocando-agora', 'alto-em', 'mestre-da-brasa',
-  'modo-casal', 'destino', 'previsao-do-tempo',
-  'mae-com-acucar', 'cinco-estrelas', 'feita-a-mao', 'casa-da-vo',
-  'obra-prima', 'familia-coruja', 'chefe-da-casa', 'centro-do-universo',
-  'segundo-lugar', 'vende-se', 'tenho-os-prints'
+  'alto-em', 'ao-vivo', 'bar-do', 'capa-de-revista', 'casa-da-vo',
+  'centro-do-universo', 'chefe-da-casa', 'cinco-estrelas', 'conexao-surreal', 'destino',
+  'fa-clube', 'familia-coruja', 'feita-a-mao', 'figurinha-rara', 'frase-classico',
+  'frase-college', 'frase-gotico', 'frase-impacto', 'frase-manuscrito', 'frase-minimo',
+  'frase-pixel', 'frase-retro', 'grande-premio', 'grandes-sucessos', 'mae-com-acucar',
+  'mapa-astral', 'melhor-mae', 'mestre-da-brasa', 'modo-casal', 'o-brabo',
+  'o-lendario', 'obra-prima', 'previsao-do-tempo', 'segundo-lugar', 'sua-majestade',
+  'tenho-os-prints', 'tocando-agora', 'torcida', 'turne-mundial', 'vende-se'
 );
