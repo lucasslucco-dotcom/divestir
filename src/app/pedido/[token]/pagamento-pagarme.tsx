@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { MINUTOS_DO_PIX, parcelasPossiveis, reais } from '@/lib/loja';
 import { IconeAlerta, IconeCarregando } from '../../montar/icones';
 import type { Envio } from './pagamento-mp';
@@ -105,6 +105,18 @@ export function PagamentoPagarme({
   const [enviando, setEnviando] = useState(false);
   const idDasParcelas = useId();
   const maximo = parcelasPossiveis(total);
+  // O aviso fica colado no botão e a tela vai até ele: no celular, o botão fica lá
+  // embaixo, e um aviso no alto do formulário passava sem ninguém ver (01/12/2026).
+  const linhaDoAviso = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (aviso) linhaDoAviso.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [aviso]);
+  const avisoNaTela = aviso ? (
+    <p ref={linhaDoAviso} role="alert" className="mb-4 flex items-start gap-2 text-base leading-snug font-semibold">
+      <IconeAlerta tamanho={18} className="mt-0.5 shrink-0" />
+      {aviso}
+    </p>
+  ) : null;
 
   async function pagarComPix() {
     if (enviando) return;
@@ -190,24 +202,18 @@ export function PagamentoPagarme({
         </div>
       </fieldset>
 
-      {aviso ? (
-        <p role="alert" className="mt-5 flex items-start gap-2 text-base leading-snug font-semibold">
-          <IconeAlerta tamanho={18} className="mt-0.5 shrink-0" />
-          {aviso}
-        </p>
-      ) : null}
-
       {metodo === 'pix' ? (
         <div className="mt-6">
           <p className="max-w-[40ch] leading-relaxed">
             A gente gera um código Pix de {reais.format(total)}, que vale por {MINUTOS_DO_PIX} minutos. Assim que o
             pagamento cair, esta página muda sozinha.
           </p>
+          <div className="mt-6">{avisoNaTela}</div>
           <button
             type="button"
             onClick={() => void pagarComPix()}
             disabled={enviando}
-            className="ingresso mt-6 w-full sm:w-auto"
+            className="ingresso w-full sm:w-auto"
           >
             <span className="flex items-center gap-2">
               {enviando ? <IconeCarregando /> : null}
@@ -277,6 +283,7 @@ export function PagamentoPagarme({
             </select>
           </div>
           <div>
+            {avisoNaTela}
             <button type="submit" disabled={enviando} className="ingresso w-full sm:w-auto">
               <span className="flex items-center gap-2">
                 {enviando ? <IconeCarregando /> : null}
